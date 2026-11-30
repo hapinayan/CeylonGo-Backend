@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from threading import Barrier
@@ -7,13 +8,13 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from PIL import Image
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.core.mvp_security import create_mvp_access_token
 from app.database.mvp_session import get_mvp_db
 from app.main_mvp import create_mvp_app
-from app.models.mvp import MVPBase, MVPProviderProfile, MVPUser
+from app.models.mvp import MVPBase, MVPListing, MVPProviderProfile, MVPUser
 from app.services.mvp_homestay import SRI_LANKA
 
 PREFIX = "/api/v1"
@@ -166,6 +167,41 @@ def test_homestay_verification_and_existing_booking_paths(managed):
     ]
 
 
+def test_admin_publication_counts_follow_discovery_eligibility(managed):
+    client, (_, _, admin, _), _ = managed
+    with contextmanager(client.app.dependency_overrides[get_mvp_db])() as db:
+        providers = db.scalars(select(MVPProviderProfile).order_by(MVPProviderProfile.id)).all()
+        providers[1].user.is_active = False
+        for category in ("guide", "artisan", "bike"):
+            for title, provider, active in (
+                ("Published", providers[0], True),
+                ("Unpublished", providers[0], False),
+                ("Inactive owner", providers[1], True),
+            ):
+                db.add(MVPListing(
+                    provider_id=provider.id, category=category, title=title,
+                    description="Publication test", district="Badulla", locality="Ella",
+                    price=1000, approval_status="approved", is_active=active,
+                ))
+        db.commit()
+
+    for category in ("tour_guide", "artisan", "rental"):
+        response = client.get(f"{PREFIX}/admin/listing-directory", headers=admin,
+                              params={"category": category})
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["counts"]["approved"] == 3
+        assert payload["published"] == 1
+        assert {item["listing"]["title"]: item["is_published"] for item in payload["items"]} == {
+            "Published": True, "Unpublished": False, "Inactive owner": False,
+        }
+        hidden = next(item for item in payload["items"] if item["listing"]["title"] == "Inactive owner")
+        detail = client.get(f"{PREFIX}/admin/listings/{hidden['listing']['id']}", headers=admin)
+        assert detail.json()["is_published"] is False
+        if category == "rental":
+            assert payload["compliance_counts"] == {"verified": 0, "exempt": 0, "unverified": 3}
+
+
 @pytest.mark.parametrize("category", ["adventure", "guide", "bike", "bicycle", "artisan"])
 def test_shared_service_approval_rules(managed, category):
     client, (host, _, admin, _), image = managed
@@ -202,9 +238,19 @@ def test_shared_service_approval_rules(managed, category):
             "subtype": "scooter" if category == "bike" else "city",
             "pickup_name": "Ella rental office",
         }}).status_code == 200
-        assert client.post(path + "/units", headers=host, json={
+        unit = client.post(path + "/units", headers=host, json={
             "label": "Vehicle 1", "capacity": 1,
-        }).status_code == 201
+        })
+        assert unit.status_code == 201
+        if category == "bike":
+            for kind in ("revenue_license", "insurance"):
+                evidence = client.post(path + "/evidence/files", headers=host, files=image,
+                                       data={"kind": kind, "unit_id": unit.json()["id"]})
+                assert evidence.status_code == 201
+                file_id = evidence.json()["id"]
+                admin_path = f"{PREFIX}/admin/listings/{identifier}/evidence/files/{file_id}"
+                assert client.patch(admin_path + "/review", headers=admin,
+                                    json={"status": "verified"}).status_code == 200
     submitted = client.post(path + "/submit", headers=host)
     assert submitted.status_code == 200, submitted.text
     decision = client.post(f"{PREFIX}/admin/listings/{identifier}/decision", headers=admin,

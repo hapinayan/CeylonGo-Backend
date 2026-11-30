@@ -17,9 +17,10 @@ from app.schemas.mvp import ListingResponse
 from app.schemas.mvp_activity import ActivityMetadata
 from app.schemas.mvp_guide import GuidePackageDetails
 from app.schemas.mvp_homestay import HomestayMetadata
-from app.schemas.mvp_listing_verification import ReviewListing, RoomDetails
+from app.schemas.mvp_listing_verification import RentalComplianceStatus, ReviewListing, RoomDetails
 
 PHOTO_PREFIX = "mvp-photo/"
+MOTORBIKE_DOCUMENTS = {"revenue_license", "insurance"}
 EVIDENCE_REQUIRED = {
     "adventure": {"safety"}, "guide": {"credentials", "license"},
     "bike": {"ownership", "authorization"}, "bicycle": {"ownership", "authorization"},
@@ -157,6 +158,8 @@ def review(db, listing):
     )
     return ReviewListing(
         listing=result, details=content,
+        is_published=(listing.is_active and listing.approval_status == "approved"
+                      and provider_eligible(listing)),
         rooms=[room_details(unit) for unit in listing.units]
         if listing.category not in {"guide", "artisan"} else [],
         homestay_metadata=(
@@ -164,6 +167,7 @@ def review(db, listing):
             if listing.category == "homestay" else None
         ),
         verification_status=result.approval_status,
+        compliance_status=rental_compliance_status(listing, content),
         submitted_at=listing.submitted_at, decided_at=listing.decided_at,
         decision_reason=listing.decision_reason,
     )
@@ -311,11 +315,28 @@ def add_photo(db, listing, upload, alt_text):
     return photo
 
 
-def upload_evidence(db, listing, file, kind, redacted):
+def upload_evidence(db, listing, file, kind, redacted, unit_id=None):
     require_editable(listing)
+    compliance = listing.category == "bike" and kind in MOTORBIKE_DOCUMENTS
+    if compliance and not any(unit.id == unit_id for unit in listing.units):
+        raise HTTPException(422, "Select an inventory unit belonging to this motorbike listing")
+    if unit_id is not None and not compliance:
+        raise HTTPException(422, "An inventory unit is only accepted for motorbike compliance")
+    if kind == "revenue_license" and not compliance:
+        raise HTTPException(422, "Revenue License evidence is only accepted for motorbikes")
     data = details(db, listing)
     files = data.setdefault("files", [])
-    if len(files) >= 200 or sum(not item.get("removed") for item in files) >= 30:
+    replacements = [
+        item for item in files if compliance and not item.get("removed")
+        and item.get("unit_id") == unit_id and item["kind"] == kind
+    ]
+    general_files = [item for item in files if not item.get("unit_id")]
+    if (compliance and len(files) - len(general_files) >= 500) or (
+        not compliance and (
+            len(general_files) >= 200
+            or sum(not item.get("removed") for item in general_files) >= 30
+        )
+    ):
         raise HTTPException(409, "Evidence file limit reached")
     if kind == "customer_feedback" and not redacted:
         raise HTTPException(422, "Confirm customer personal information has been redacted")
@@ -341,6 +362,10 @@ def upload_evidence(db, listing, file, kind, redacted):
         key = validate_and_save_image(file, "listing_evidence", None)
     item = {"id": uuid4().hex, "kind": kind, "key": key, "media_type": media_type,
             "redacted": redacted if kind == "customer_feedback" else None}
+    if compliance:
+        item.update(unit_id=unit_id, review_status="pending")
+        for previous in replacements:
+            previous["removed"] = True
     files.append(item)
     save_details(db, listing, data)
     invalidate_review(listing)
@@ -350,6 +375,31 @@ def upload_evidence(db, listing, file, kind, redacted):
         path_for(key).unlink(missing_ok=True)
         raise
     return {key: value for key, value in item.items() if key != "key"}
+
+
+def rental_compliance_status(listing, evidence) -> RentalComplianceStatus | None:
+    if listing.category == "bicycle":
+        return "exempt"
+    if listing.category != "bike":
+        return None
+    units = {unit.id for unit in listing.units if unit.is_active}
+    required = {(unit_id, kind) for unit_id in units for kind in MOTORBIKE_DOCUMENTS}
+    verified = {
+        (item.get("unit_id"), item["kind"])
+        for item in evidence.get("files", [])
+        if not item.get("removed") and item.get("review_status") == "verified"
+        and item.get("reviewed_by") and item.get("reviewed_at")
+    }
+    return "verified" if units and required.issubset(verified) else "unverified"
+
+
+def require_motorbike_compliance(db, listing):
+    if listing.category == "bike" and rental_compliance_status(
+        listing, details(db, listing),
+    ) != "verified":
+        raise HTTPException(
+            409, "Each active motorbike requires a verified Revenue License and Insurance Certificate"
+        )
 
 
 def validate_submission(db, listing):

@@ -17,8 +17,9 @@ LinkKind = Literal["maps", "facebook", "instagram", "website", "booking_com", "a
 FileKind = Literal[
     "customer_feedback", "business_certificate", "ownership", "authorization",
     "video", "safety", "credentials", "license", "workshop", "activity_photo", "other",
-    "vehicle_registration", "insurance", "vehicle_photo",
+    "vehicle_registration", "revenue_license", "insurance", "vehicle_photo",
 ]
+RentalComplianceStatus = Literal["verified", "exempt", "unverified"]
 
 
 class ListingDraftUpdate(BaseModel):
@@ -74,7 +75,9 @@ class RoomUpdate(BaseModel):
 
 class ReviewListing(BaseModel):
     listing: ListingResponse
+    is_published: bool
     verification_status: str
+    compliance_status: RentalComplianceStatus | None = None
     submitted_at: datetime | None
     decided_at: datetime | None
     decision_reason: str | None
@@ -100,6 +103,14 @@ class EvidenceFileResponse(BaseModel):
     kind: FileKind
     media_type: str
     redacted: bool | None = None
+    unit_id: int | None = None
+    review_status: Literal["pending", "verified", "rejected"] | None = None
+    reviewed_by: int | None = None
+    reviewed_at: datetime | None = None
+
+
+class EvidenceReviewRequest(BaseModel):
+    status: Literal["verified", "rejected"]
 
 
 class ListingDecisionHistory(BaseModel):

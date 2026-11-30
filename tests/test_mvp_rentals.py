@@ -58,11 +58,68 @@ def publish_rental(managed, category, unit_count=1):
     review = f"{API}/admin/listings/{listing_id}"
     assert client.get(review + "/evidence/files/" + evidence.json()["id"],
                       headers=admin).status_code == 200
+    if category == "bike":
+        decision = {"approval_status": "approved"}
+        assert client.post(review + "/decision", headers=admin, json=decision).status_code == 409
+        for slot in slots:
+            for kind in ("revenue_license", "insurance"):
+                uploaded = client.post(listing + "/evidence/files", headers=provider, files=image,
+                                       data={"kind": kind, "unit_id": slot["unit_id"]})
+                assert uploaded.status_code == 201, uploaded.text
+                assert uploaded.json()["review_status"] == "pending"
+                assert client.post(listing + "/submit", headers=provider).status_code == 200
+                file_review = review + "/evidence/files/" + uploaded.json()["id"] + "/review"
+                assert client.patch(file_review, json={"status": "verified"}).status_code == 401
+                assert client.patch(file_review, headers=provider,
+                                    json={"status": "verified"}).status_code == 403
+                assert client.post(review + "/decision", headers=admin,
+                                   json=decision).status_code == 409
+                rejected = client.patch(file_review, headers=admin, json={"status": "rejected"})
+                assert rejected.json()["review_status"] == "rejected"
+                assert client.post(review + "/decision", headers=admin,
+                                   json=decision).status_code == 409
+                verified = client.patch(file_review, headers=admin, json={"status": "verified"})
+                assert verified.json()["review_status"] == "verified"
+                assert verified.json()["reviewed_by"] and verified.json()["reviewed_at"]
     assert client.post(review + "/decision", headers=admin,
                        json={"approval_status": "approved"}).status_code == 200
     assert client.get(public).status_code == 404
     assert client.post(listing + "/publish", headers=provider).status_code == 200
     return listing_id, listing, public, pickup, returned, slots
+
+
+def test_replacing_motorbike_evidence_revokes_publication(managed):
+    client, (provider, _, admin, _), image = managed
+    listing_id, listing, public, _, _, slots = publish_rental(managed, "bike")
+    review = f"{API}/admin/listings/{listing_id}"
+    bicycle_id, *_ = publish_rental(managed, "bicycle")
+    directory = f"{API}/admin/listing-directory"
+    params = {"category": "rental", "page_size": 1}
+    summary = client.get(directory, headers=admin, params=params).json()
+    assert summary["counts"]["approved"] == 2
+    assert summary["compliance_counts"] == {"verified": 1, "exempt": 1, "unverified": 0}
+    for state, identifier in (("verified", listing_id), ("exempt", bicycle_id)):
+        filtered = client.get(directory, headers=admin, params={
+            **params, "verification_status": state,
+        }).json()
+        assert [(item["listing"]["id"], item["compliance_status"])
+                for item in filtered["items"]] == [(identifier, state)]
+    assert client.get(review, headers=admin).json()["compliance_status"] == "verified"
+    assert client.get(public).status_code == 200
+    old = next(file for file in client.get(review, headers=admin).json()["details"]["files"]
+               if file["kind"] == "insurance")
+    replacement = client.post(listing + "/evidence/files", headers=provider, files=image,
+                              data={"kind": "insurance", "unit_id": slots[0]["unit_id"]})
+    assert replacement.json()["review_status"] == "pending"
+    assert client.get(review + "/evidence/files/" + old["id"], headers=admin).status_code == 404
+    assert client.get(public).status_code == 404
+    assert client.post(listing + "/publish", headers=provider).status_code == 409
+    assert client.post(listing + "/submit", headers=provider).status_code == 200
+    assert client.post(review + "/decision", headers=admin,
+                       json={"approval_status": "approved"}).status_code == 409
+    assert client.get(review, headers=admin).json()["compliance_status"] == "unverified"
+    summary = client.get(directory, headers=admin, params=params).json()
+    assert summary["compliance_counts"] == {"verified": 0, "exempt": 1, "unverified": 1}
 
 
 def test_rental_angular_endpoints_on_empty_and_populated_mvp(managed):

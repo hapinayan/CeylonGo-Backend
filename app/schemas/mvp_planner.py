@@ -210,4 +210,5 @@ class UpdateTrip(Title):
 
 
 class SavedTrip(Thread):
+    conversation_id: int | None = None
     itinerary: Itinerary

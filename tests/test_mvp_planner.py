@@ -229,3 +229,104 @@ def test_gemini_transport_never_returns_errors_or_keys(
     assert error.value.status_code == expected and "test-only" not in error.value.detail
     if expected == 429:
         assert error.value.headers["Retry-After"] == "30"
+
+
+def test_saved_trip_conversation_resolution_and_deleted_fallback(tmp_path):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+    from app.models.mvp import MVPBase
+    from app.models.mvp_planner import Conversation, ConversationTurn, Trip
+    from app.routers.mvp.planner import _trip
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'planner_saved_conv.sqlite'}")
+    MVPBase.metadata.create_all(engine)
+    now_dt = datetime.now(UTC)
+    itinerary_dict = {
+        "plan": {
+            "title": "3-Day Cultural Exploration of Jaffna",
+            "summary": "Jaffna highlights",
+            "start_date": None,
+            "travelers": 2,
+            "budget_lkr": "50000.00",
+            "interests": ["culture"],
+            "accommodation_preference": None,
+            "transport_preference": None,
+            "travel_style": None,
+            "days": [
+                {
+                    "day": 1,
+                    "destination": "Jaffna Town",
+                    "morning": "Nallur Temple",
+                    "afternoon": "Jaffna Fort",
+                    "evening": "Market walk",
+                    "transport": "Tuk-tuk",
+                    "service_refs": [],
+                    "estimated_food_lkr": "2000.00",
+                    "estimated_transport_lkr": "1500.00",
+                    "estimated_other_lkr": "500.00",
+                }
+            ],
+            "alternatives": [],
+        },
+        "listings": [],
+        "quotes": [],
+        "quoted_services_lkr": "0.00",
+        "estimated_other_lkr": "4000.00",
+        "estimated_total_lkr": "4000.00",
+        "remaining_budget_lkr": "46000.00",
+        "weather": [],
+    }
+
+    with Session(engine) as db:
+        traveler = MVPUser(
+            email="traveler-conv@example.com",
+            role="traveler",
+            full_name="Traveler Conv",
+            is_active=True,
+            hashed_password="unused",
+        )
+        db.add(traveler)
+        db.flush()
+
+        conv = Conversation(
+            traveler_id=traveler.id,
+            title="Jaffna Trip",
+            revision=1,
+            created_at=now_dt,
+            updated_at=now_dt,
+        )
+        db.add(conv)
+        db.flush()
+
+        turn = ConversationTurn(
+            conversation_id=conv.id,
+            user_message="Plan 3 days in Jaffna",
+            result_json=json.dumps(
+                {
+                    "assistant_message": "Here is your plan",
+                    "itinerary": itinerary_dict,
+                    "proposal": None,
+                    "listings": [],
+                    "quotes": [],
+                    "bookings": [],
+                }
+            ),
+            created_at=now_dt,
+        )
+        saved = Trip(
+            traveler_id=traveler.id,
+            title="3-Day Cultural Exploration of Jaffna",
+            itinerary_json=json.dumps(itinerary_dict),
+            created_at=now_dt,
+            updated_at=now_dt,
+        )
+        db.add_all([turn, saved])
+        db.commit()
+
+        resolved = _trip(saved, db=db)
+        assert resolved.conversation_id == conv.id
+
+        conv.deleted_at = now_dt
+        db.commit()
+        resolved_after_delete = _trip(saved, db=db)
+        assert resolved_after_delete.conversation_id is None

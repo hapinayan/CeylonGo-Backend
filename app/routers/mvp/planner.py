@@ -50,9 +50,42 @@ def _turn(row):
                 **json.loads(row.result_json))
 
 
-def _trip(row):
-    return SavedTrip(**_thread(row).model_dump(),
-                     itinerary=Itinerary.model_validate_json(row.itinerary_json))
+def _active_itinerary_conversations(db, traveler_id):
+    rows = db.execute(
+        select(ConversationTurn.conversation_id, ConversationTurn.result_json)
+        .join(Conversation, Conversation.id == ConversationTurn.conversation_id)
+        .where(
+            Conversation.traveler_id == traveler_id,
+            Conversation.deleted_at.is_(None),
+        )
+        .order_by(ConversationTurn.id.desc())
+    ).all()
+    mapping = []
+    for conv_id, raw_json in rows:
+        try:
+            itinerary_data = json.loads(raw_json).get("itinerary")
+        except (TypeError, ValueError):
+            continue
+        if itinerary_data is not None:
+            mapping.append((conv_id, Itinerary.model_validate(itinerary_data).model_dump(mode="json")))
+    return mapping
+
+
+def _trip(row, db=None, active_turns=None, conversation_id=None):
+    itinerary = Itinerary.model_validate_json(row.itinerary_json)
+    resolved_conv_id = conversation_id
+    if resolved_conv_id is None and (active_turns is not None or db is not None):
+        turns = active_turns if active_turns is not None else _active_itinerary_conversations(db, row.traveler_id)
+        target = itinerary.model_dump(mode="json")
+        for conv_id, candidate in turns:
+            if candidate == target:
+                resolved_conv_id = conv_id
+                break
+    return SavedTrip(
+        **_thread(row).model_dump(),
+        conversation_id=resolved_conv_id,
+        itinerary=itinerary,
+    )
 
 
 @router.post("/conversations", response_model=Thread, status_code=201)
@@ -188,7 +221,7 @@ def save_trip(payload: SaveTrip, db: DB, traveler: Traveler):
                updated_at=stamp, itinerary_json=_owned_itinerary(db, payload.turn_id, traveler.id))
     db.add(row)
     db.commit()
-    return _trip(row)
+    return _trip(row, db=db)
 
 
 @router.get("/trips", response_model=list[SavedTrip])
@@ -196,12 +229,13 @@ def trips(db: DB, traveler: Traveler, limit: int = Query(20, ge=1, le=50),
           offset: int = Query(0, ge=0)):
     _schema(db)
     query = _mine(Trip, traveler.id).order_by(Trip.updated_at.desc(), Trip.id.desc())
-    return [_trip(row) for row in db.scalars(query.offset(offset).limit(limit))]
+    active_turns = _active_itinerary_conversations(db, traveler.id)
+    return [_trip(row, active_turns=active_turns) for row in db.scalars(query.offset(offset).limit(limit))]
 
 
 @router.get("/trips/{trip_id}", response_model=SavedTrip)
 def trip(trip_id: int, db: DB, traveler: Traveler):
-    return _trip(_owned(db, Trip, trip_id, traveler.id))
+    return _trip(_owned(db, Trip, trip_id, traveler.id), db=db)
 
 
 @router.patch("/trips/{trip_id}", response_model=SavedTrip)
@@ -211,7 +245,7 @@ def update_trip(trip_id: int, payload: UpdateTrip, db: DB, traveler: Traveler):
     if payload.turn_id is not None:
         row.itinerary_json = _owned_itinerary(db, payload.turn_id, traveler.id)
     db.commit()
-    return _trip(row)
+    return _trip(row, db=db)
 
 
 @router.delete("/trips/{trip_id}", status_code=204)

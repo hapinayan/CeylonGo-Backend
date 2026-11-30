@@ -561,6 +561,7 @@ class MVPBookingService:
         if listing.category == "homestay":
             return mvp_homestay.book(
                 db, traveler, listing.id, req.starts_at, req.ends_at, req.quantity, req.request_key,
+                expected_total=req.expected_total,
             )
         adventure = listing.category == "adventure"
         guide = listing.category == "guide"
@@ -800,11 +801,19 @@ def _locked_booking(db: Session, booking_id: int) -> MVPBooking | None:
     ).filter(MVPBooking.id == booking_id).populate_existing().first()
 
 
+def _canonical_payment_key(key: str) -> str:
+    try:
+        return str(uuid.UUID(key))
+    except ValueError:
+        return key
+
+
 def _provider_confirmed_payment(db, booking, req, method, payment_status):
     attempt_no = getattr(req, "attempt_no", None)
+    request_key = _canonical_payment_key(req.request_key)
     previous = sorted(booking.payments, key=lambda item: item.attempt_no)
     for payment in previous:
-        if payment.request_key == req.request_key:
+        if _canonical_payment_key(payment.request_key) == request_key:
             if (payment.method != method or payment.status != payment_status
                     or (attempt_no is not None and payment.attempt_no != attempt_no)):
                 raise HTTPException(409, "Request key is already used for a different payment")
@@ -818,9 +827,9 @@ def _provider_confirmed_payment(db, booking, req, method, payment_status):
         raise HTTPException(409, f"Expected payment attempt number {next_attempt}")
     now = datetime.now(timezone.utc)
     payment = MVPBookingPayment(
-        booking_id=booking.id, request_key=req.request_key, attempt_no=next_attempt,
+        booking_id=booking.id, request_key=request_key, attempt_no=next_attempt,
         request_hash=hashlib.sha256(
-            f"{booking.id}:{req.request_key}:{next_attempt}".encode()
+            f"{booking.id}:{request_key}:{next_attempt}".encode()
         ).digest(),
         method=method, status=payment_status, display_amount=booking.total_amount,
         currency=booking.currency, created_at=now,

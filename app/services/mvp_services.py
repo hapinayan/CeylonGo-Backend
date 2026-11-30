@@ -454,6 +454,8 @@ class MVPListingService:
             is_active=True,
         )
         db.add(unit)
+        if listing.category == "bike":
+            verification.invalidate_review(listing)
         verification.commit(db)
         db.refresh(unit)
         return unit
@@ -1093,6 +1095,7 @@ class MVPAdminService:
             if not verification.provider_eligible(listing):
                 raise HTTPException(409, "Listing provider is no longer eligible")
             verification.validate_submission(db, listing)
+            verification.require_motorbike_compliance(db, listing)
 
         now = datetime.now(timezone.utc)
         listing.approval_status = "evidence" if decision == "more_evidence_required" else decision

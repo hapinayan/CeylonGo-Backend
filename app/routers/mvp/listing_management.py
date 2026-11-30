@@ -18,7 +18,8 @@ from app.schemas.mvp import (
 )
 from app.schemas.mvp_homestay import HomestayBookingDetails
 from app.schemas.mvp_listing_verification import (
-    AdminReviewListing, EvidenceFileResponse, EvidenceUpdate, FileKind, ListingDecisionHistory,
+    AdminReviewListing, EvidenceFileResponse, EvidenceReviewRequest, EvidenceUpdate, FileKind,
+    ListingDecisionHistory,
     ListingDraftUpdate, ProviderBookingDetails, ReviewListing, RoomDetails, RoomUpdate,
     TravelerContact,
 )
@@ -102,6 +103,7 @@ def publish(listing_id: int, db: DB, provider: Provider):
     listing = _owned(db, provider, listing_id)
     if listing.approval_status != "approved":
         raise HTTPException(409, "Only approved listings may be published")
+    service.require_motorbike_compliance(db, listing)
     listing.is_active = True
     service.commit(db)
     return service.review(db, listing)
@@ -200,8 +202,11 @@ def save_evidence(listing_id: int, payload: EvidenceUpdate, db: DB, provider: Pr
 @router.post("/provider/listings/{listing_id}/evidence/files",
              response_model=EvidenceFileResponse, status_code=201)
 def evidence_file(listing_id: int, db: DB, provider: Provider, file: UploadFile = File(...),
-                  kind: FileKind = Form(...), redacted: bool = Form(False)):
-    return service.upload_evidence(db, _owned(db, provider, listing_id), file, kind, redacted)
+                  kind: FileKind = Form(...), redacted: bool = Form(False),
+                  unit_id: int | None = Form(None)):
+    return service.upload_evidence(
+        db, _owned(db, provider, listing_id), file, kind, redacted, unit_id,
+    )
 
 
 def _evidence(db, listing, file_id):
@@ -315,6 +320,8 @@ def update_rental_unit(listing_id: int, unit_id: int, payload: RentalUnitUpdate,
         raise HTTPException(404, "Rental vehicle inventory unit not found")
     if not payload.is_active and service.room_has_reservation(db, unit):
         raise HTTPException(409, "Vehicle has an existing reservation")
+    if listing.category == "bike" and unit.is_active != payload.is_active:
+        service.invalidate_review(listing)
     unit.label, unit.is_active = payload.label, payload.is_active
     service.commit(db)
     return unit
@@ -432,6 +439,33 @@ def admin_photo(listing_id: int, photo_id: int, db: DB, admin: Admin):
 @router.get("/admin/listings/{listing_id}/evidence/files/{file_id}")
 def admin_evidence(listing_id: int, file_id: str, db: DB, admin: Admin):
     return _evidence_response(db, _review(db, listing_id), file_id)
+
+
+@router.patch("/admin/listings/{listing_id}/evidence/files/{file_id}/review",
+              response_model=EvidenceFileResponse)
+def review_evidence(listing_id: int, file_id: str, payload: EvidenceReviewRequest,
+                    db: DB, admin: Admin):
+    service.require_schema(db)
+    listing = service.locked_listing(db, listing_id)
+    data = service.details(db, listing)
+    item = next((item for item in data.get("files", [])
+                 if item["id"] == file_id and not item.get("removed")), None)
+    if item is None:
+        raise HTTPException(404, "Evidence file not found")
+    if (listing.category != "bike" or item["kind"] not in service.MOTORBIKE_DOCUMENTS
+            or not any(unit.id == item.get("unit_id") for unit in listing.units)):
+        raise HTTPException(422, "Evidence is not linked to a motorbike inventory unit")
+    service.path_for(item["key"])
+    was_verified = item.get("review_status") == "verified"
+    item.update(
+        review_status=payload.status, reviewed_by=admin.id,
+        reviewed_at=service.now().isoformat() + "Z",
+    )
+    if was_verified and payload.status == "rejected" and listing.approval_status == "approved":
+        service.invalidate_review(listing)
+    service.save_details(db, listing, data)
+    service.commit(db)
+    return item
 
 
 @router.get("/admin/listings/{listing_id}/history", response_model=list[ListingDecisionHistory])

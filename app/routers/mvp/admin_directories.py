@@ -13,6 +13,7 @@ from app.models.mvp import (
     MVPAdminAuditLog, MVPBooking, MVPBookingPayment, MVPListing, MVPListingVerification,
     MVPProviderProfile, MVPUser,
 )
+from app.routers.mvp.activities import published_listings
 from app.schemas.admin_travelers import TravelerStatusUpdate
 from app.services import mvp_listing_verification as verification
 from app.services.mvp_account import lock_user
@@ -118,6 +119,21 @@ def listings(db: DB, admin: Admin, category: str, page: Page = 1, page_size: Siz
     counts = dict(db.execute(select(MVPListing.approval_status, func.count()).where(
         MVPListing.category.in_(CATEGORIES[category])
     ).group_by(MVPListing.approval_status)).all())
+    compliance_counts = None
+    if category == "rental":
+        compliance_ids = {"verified": [], "exempt": [], "unverified": []}
+        rows = db.execute(base.add_columns(MVPListingVerification).outerjoin(
+            MVPListingVerification, MVPListingVerification.listing_id == MVPListing.id,
+        ).options(selectinload(MVPListing.units)))
+        for listing, evidence in rows:
+            state = verification.rental_compliance_status(
+                listing, verification.parse_details(evidence),
+            )
+            compliance_ids[state].append(listing.id)
+        compliance_counts = {state: len(ids) for state, ids in compliance_ids.items()}
+        if verification_status in compliance_ids:
+            base = base.where(MVPListing.id.in_(compliance_ids[verification_status]))
+            verification_status = ""
     if status and status != "all":
         base = base.where(MVPListing.approval_status == (
             "evidence" if status == "more_evidence_required" else status
@@ -158,9 +174,13 @@ def listings(db: DB, admin: Admin, category: str, page: Page = 1, page_size: Siz
                      "verification_status": row.provider.verification_status},
     })
     result["counts"] = counts
+    if compliance_counts is not None:
+        result["compliance_counts"] = compliance_counts
     result["active"] = db.scalar(select(func.count()).select_from(MVPListing).where(
         MVPListing.category.in_(CATEGORIES[category]), MVPListing.is_active == true()
     ))
+    public = published_listings(*CATEGORIES[category]).with_only_columns(MVPListing.id)
+    result["published"] = db.scalar(select(func.count()).select_from(public.subquery()))
     result["providers"] = db.scalar(select(func.count(func.distinct(MVPListing.provider_id))).where(
         MVPListing.category.in_(CATEGORIES[category])
     ))

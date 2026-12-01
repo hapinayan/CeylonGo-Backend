@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "506a5600-3b03-446e-8ba6-035e5cab96f9",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-15-wallet\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\04-booking-and-payments\\15-wallet-commission-workflow.html",
+  "specification": {
+    "sha256": "a51e315bdf1d399c4b71383ce414d343c0cb49521ebf486b75e75b3ff8032bc7",
+    "bytes": 3107
+  },
+  "artifact": {
+    "sha256": "40d2ca0c303bcb2ac3c6619fb1cfbb707eb862acd2d3fc74ccb83fba307afc12",
+    "bytes": 856189
+  }
+}

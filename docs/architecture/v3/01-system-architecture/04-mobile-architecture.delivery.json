@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "43546456-4d0c-4e75-b137-f544e7209258",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-04-mobile\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\04-mobile-architecture.html",
+  "specification": {
+    "sha256": "4edef9620ceeee12f1d7d600ab40e4ce716cf7525aeed0013c73219bb5deb1f9",
+    "bytes": 3223
+  },
+  "artifact": {
+    "sha256": "836835113e5804a9656dfc1f0419b823045b6d1bb49f591a7dd87136ddd425c8",
+    "bytes": 855720
+  }
+}

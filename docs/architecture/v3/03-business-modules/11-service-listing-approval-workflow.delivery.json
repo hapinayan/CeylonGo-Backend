@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6aa1df12-da50-423d-9c17-413bcb7f5f04",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-11-listing-approval\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\03-business-modules\\11-service-listing-approval-workflow.html",
+  "specification": {
+    "sha256": "b805937ab0c0c678ad111a48943ec21a6971ba02fa4b408375fc520db1e67b33",
+    "bytes": 2887
+  },
+  "artifact": {
+    "sha256": "f275bd413ef1aacd809f23e2a0ce1f04cc042454827ec5be358fe6923d7c4d3b",
+    "bytes": 853937
+  }
+}

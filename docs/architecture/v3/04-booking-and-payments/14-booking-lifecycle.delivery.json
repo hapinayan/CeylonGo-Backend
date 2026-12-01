@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c3d4007a-76a9-4228-8a5f-dd8f6325b4f9",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-14-booking-lifecycle\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\04-booking-and-payments\\14-booking-lifecycle.html",
+  "specification": {
+    "sha256": "0a5f8edca74eccfc94421ea2dd7f2d7473adaaec147f976de3c7a85b4c38e5bf",
+    "bytes": 2215
+  },
+  "artifact": {
+    "sha256": "364b46fc517575eb1369954b6fb3a126aef201e8210fbe9ba1fb4f9163dd5bf3",
+    "bytes": 849359
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "05bc7737-122d-4a94-a02b-95728c37ac9b",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-19-erd-bookings\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+  "specification": {
+    "sha256": "b699952343c3b7039143e299caa1b218233cac137fffb97152a7e02e4336c2d6",
+    "bytes": 17156
+  },
+  "artifact": {
+    "sha256": "d345936a8251a0789ac17543679eaea04cc498cd79c577ca90720a7f2ba62a20",
+    "bytes": 926473
+  }
+}

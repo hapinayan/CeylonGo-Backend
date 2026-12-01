@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3f871426-2ae2-42bf-8140-35c5fabaeec7",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-16-complete-erd\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\16-complete-database-erd.html",
+  "specification": {
+    "sha256": "2d6eb3e08d582d7d0183e6b81173922d2bde5960cac0dd7ff92ed023d2e58ef9",
+    "bytes": 48931
+  },
+  "artifact": {
+    "sha256": "751bb7db56ca8e1b352dba5654cdb94f290abac9596ae4a111af8906f2f9beea",
+    "bytes": 1083615
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "145349d7-9d95-4e33-b5bc-8c98a11d5ca1",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-12-community\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\03-business-modules\\12-community-moderation-workflow.html",
+  "specification": {
+    "sha256": "729f071938aa17721602ceba3212fd298e3025dca5c939ca7d9fbdd7bfd10caa",
+    "bytes": 2905
+  },
+  "artifact": {
+    "sha256": "5c266535173f2e9f32cbbed4384dae86896a3f4d72d3ec13fc8169002d09c413",
+    "bytes": 855064
+  }
+}

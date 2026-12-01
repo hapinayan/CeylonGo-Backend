@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-03-frontend\\candidate.json",
+    "sha256": "9a84e2e901e5a6f3a2bb443238db08ac4816f8a37ad9c84404e9fc03dc3f39f6",
+    "bytes": 4087
+  },
+  "artifact": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\03-frontend-architecture.html",
+    "sha256": "175226faeb3f584118d0b1972ed1f73b3a5d90fcbeda38c4f57bfcc2b9daa570",
+    "bytes": 862575
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\03-frontend-architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\03-frontend-architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\03-frontend-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.3",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.3",
+    "severity": "normal",
+    "summary": "Adds validate --json --with-layout and Atlas directed file imports; fixes Workflow clearance, Sequence WebM pulses, and Code Analysis recovery.",
+    "checkedAt": "2026-12-01T03:59:59.269Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.3. A previous check at 2026-12-01T03:59:59.269Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.3. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:2a03c40b9038e40108b92afa551c4934e5dd395aa27f0556d01223eb367ba4c3"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13274,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 2,
+      "routesOverSuggestedBends": 1,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "p-s",
+            "from": "provider_ui",
+            "to": "services",
+            "label": "Bearer JWT",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "t-l",
+            "from": "traveler_ui",
+            "to": "leaflet",
+            "label": "Map &amp; GIS",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            788,
+            195
+          ]
+        },
+        {
+          "left": {
+            "id": "a-s",
+            "from": "admin_ui",
+            "to": "services",
+            "label": "Bearer JWT",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "t-l",
+            "from": "traveler_ui",
+            "to": "leaflet",
+            "label": "Map &amp; GIS",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            788,
+            291
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "t-l",
+            "from": "traveler_ui",
+            "to": "leaflet",
+            "label": "Map &amp; GIS",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 4,
+          "stretch": 1.785,
+          "directCorridorBlockers": [
+            {
+              "id": "provider_ui",
+              "label": "Provider Portal",
+              "box": [
+                575,
+                160,
+                210,
+                70
+              ]
+            },
+            {
+              "id": "admin_ui",
+              "label": "Admin &amp; Super Admin",
+              "box": [
+                575,
+                275,
+                210,
+                70
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "provider_ui → services crosses traveler_ui → leaflet: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "admin_ui → services crosses traveler_ui → leaflet: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

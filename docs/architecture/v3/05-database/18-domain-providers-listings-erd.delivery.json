@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "31cdff78-250e-454a-b961-7a8ef7fef357",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-18-erd-providers\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\18-domain-providers-listings-erd.html",
+  "specification": {
+    "sha256": "47cdf972893df774387d293b454e4c45f29167b657d6afeb6c1866982c9b3ce0",
+    "bytes": 12994
+  },
+  "artifact": {
+    "sha256": "f227f9d0d1d324c84ce15d6cf42c6cf73f59dddb53100579044582b5fbdf44a6",
+    "bytes": 905918
+  }
+}

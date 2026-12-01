@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "60a48601-3ea6-4b14-9e30-9644c7411a0d",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-02-backend-comp\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\02-backend-component-architecture.html",
+  "specification": {
+    "sha256": "398932b1873677a1287e2ed82e397d8664c26bb2ade9d48e16bdee5e516495af",
+    "bytes": 3987
+  },
+  "artifact": {
+    "sha256": "71212c26a379183343705e829595cd12f5fcc90deb1a434ff6bedf016ed1bfeb",
+    "bytes": 858162
+  }
+}

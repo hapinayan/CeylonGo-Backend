@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CeylonGo — Architecture V3.0 | Academic MVP</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#082B5C;background:#ffffff}
+body{margin:0;background:#f8fafc}
+header{background:linear-gradient(135deg,#041D40 0%,#082B5C 60%,#1565C0 100%);color:#ffffff;padding:2.5rem max(1.2rem,calc((100vw - 78rem)/2));border-bottom:.35rem solid #FF9F1C}
+header h1{margin:0;font-size:1.9rem}
+header p{margin:.5rem 0 0;color:#dbeafe;font-size:.98rem}
+main{max-width:78rem;margin:auto;padding:1.5rem 1.2rem 3rem}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:.25rem .65rem;border-radius:999px;font-size:.82rem;font-weight:600}
+.badge.accent{background:#FF9F1C;color:#041D40;border-color:#FF9F1C}
+nav{display:flex;flex-wrap:wrap;gap:1rem;padding:1rem 0;border-bottom:1px solid #d9e3f0;margin-bottom:1.5rem}
+nav a{color:#1565C0;text-decoration:none;font-weight:650}
+nav a:hover{text-decoration:underline}
+h2{color:#082B5C;border-left:4px solid #FF9F1C;padding-left:.75rem;margin:2rem 0 1rem}
+ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem 1.5rem;padding-left:0;list-style:none}
+li{background:#ffffff;padding:1rem 1.15rem;border:1px solid #d9e3f0;border-radius:.5rem;box-shadow:0 1px 3px rgba(8,43,92,.04)}
+li a{color:#082B5C;font-weight:700;text-decoration:none;font-size:1.02rem}
+li a:hover{color:#1565C0;text-decoration:underline}
+li p{margin:.45rem 0 0;color:#375476;font-size:.88rem;line-height:1.45}
+.tag{display:inline-block;margin-top:.5rem;font-size:.75rem;font-weight:650;color:#1565C0;background:#eff6ff;padding:.15rem .5rem;border-radius:.25rem}
+</style>
+<header>
+  <h1>CeylonGo — Architecture V3.0 | Academic MVP</h1>
+  <p>Discover Local. Feel at Home. · Academic MVP V1.1 · CeylonGoDB V1.0.10 (33 Tables) · 250 Canonical HTTP Operations</p>
+  <div class="badges">
+    <span class="badge accent">Architecture V3.0</span>
+    <span class="badge">Angular 21</span>
+    <span class="badge">Flutter 3</span>
+    <span class="badge">FastAPI</span>
+    <span class="badge">SQL Server 2025 Express</span>
+    <span class="badge">4 Roles · 6 Categories · 5 USPs</span>
+  </div>
+</header>
+<main>
+  <nav aria-label="Historical Reference">
+    <a href="../backend-v2/INDEX.html">Historical V2.1 Diagrams (Preserved)</a>
+  </nav>
+
+  <h2>1. System, Platform &amp; Deployment Architecture</h2>
+  <ol>
+    <li><a href="01-system-architecture/01-high-level-system-architecture.html">01. High-Level System Architecture</a><p>4 roles, Angular 21, Flutter 3, FastAPI (250 ops), CeylonGoDB (33 tables), local uploads/, external APIs, and 5 USPs.</p><span class="tag">architecture</span></li>
+    <li><a href="01-system-architecture/02-backend-component-architecture.html">02. Backend Component Architecture</a><p>Lean MVP runtime (app/main_mvp.py), middleware, 26 active router modules, domain services, SQLAlchemy, and adapters.</p><span class="tag">architecture</span></li>
+    <li><a href="01-system-architecture/03-frontend-architecture.html">03. Angular 21 Unified Web Architecture</a><p>Traveler, Service Provider, and Admin/Super Admin portals with route guards and media URL resolution.</p><span class="tag">architecture</span></li>
+    <li><a href="01-system-architecture/04-mobile-architecture.html">04. Flutter 3 Mobile Application Architecture</a><p>Unified Traveler (MainNavigationShell) and Provider (VendorNavigationShell) mobile interfaces targeting /api/v1.</p><span class="tag">architecture</span></li>
+    <li><a href="01-system-architecture/05-client-backend-communication.html">05. Client–Backend Communication</a><p>REST/JSON /api/v1 transport, JWT auth, media streaming, backend-proxied APIs vs direct client SDKs.</p><span class="tag">dataflow</span></li>
+    <li><a href="01-system-architecture/06-system-use-case-architecture.html">06. System Use Case Architecture</a><p>Traveler, Service Provider, Admin, and Super Admin capabilities across the 6 unified service categories.</p><span class="tag">architecture</span></li>
+    <li><a href="01-system-architecture/07-supervisor-architecture-overview.html">07. Supervisor Architecture Overview</a><p>Executive V3.0 system overview highlighting Academic MVP V1.1 scope, 33-table consolidation, and 5 USPs.</p><span class="tag">architecture</span></li>
+    <li><a href="01-system-architecture/08-local-deployment-architecture.html">08. Local Deployment Architecture</a><p>localhost:4200, FastAPI :8000, .\SQLEXPRESS (CeylonGoDB V1.0.10), Flutter 10.0.2.2/LAN, and local disk storage.</p><span class="tag">architecture</span></li>
+  </ol>
+
+  <h2>2. Authentication &amp; Provider Onboarding</h2>
+  <ol>
+    <li><a href="02-authentication/09-authentication-sequence.html">09. Authentication &amp; Authorization Sequence</a><p>Traveler OTP/Google OAuth, Provider/Admin login, HS256 JWT, and auth_version/credential_version revocation.</p><span class="tag">sequence</span></li>
+    <li><a href="02-authentication/10-provider-registration-workflow.html">10. Service Provider Registration &amp; Verification</a><p>Email OTP, draft profile, NIC/selfie upload, Admin approval/rejection, fresh email verification &amp; password setup.</p><span class="tag">workflow</span></li>
+  </ol>
+
+  <h2>3. Business Modules &amp; Community</h2>
+  <ol>
+    <li><a href="03-business-modules/11-service-listing-approval-workflow.html">11. Service Listing Approval &amp; Publishing</a><p>Unified 6-category draft creation, media/inventory/slots, Admin verification, and public eligibility rules.</p><span class="tag">workflow</span></li>
+    <li><a href="03-business-modules/12-community-moderation-workflow.html">12. Travel Community &amp; Moderation</a><p>Posts, photos, likes, comments, saves, abuse reporting, Admin moderation, and admin_audit_logs.</p><span class="tag">workflow</span></li>
+  </ol>
+
+  <h2>4. Booking, Simulated Payments &amp; Wallet</h2>
+  <ol>
+    <li><a href="04-booking-and-payments/13-booking-payment-sequence.html">13. Booking &amp; Simulated Payment Sequence</a><p>Atomic UPDLOCK slot allocation, idempotent booking/payment, Simulated Online vs Pay at Location, and provider gate.</p><span class="tag">sequence</span></li>
+    <li><a href="04-booking-and-payments/14-booking-lifecycle.html">14. Booking Lifecycle</a><p>Pending, Confirmed, Completed, Rejected, and Cancelled states with slot release and separate payment status.</p><span class="tag">lifecycle</span></li>
+    <li><a href="04-booking-and-payments/15-wallet-commission-workflow.html">15. Provider Wallet &amp; Commission Workflow</a><p>First 3 bookings free, 10% commission from 4th, HTTP 409 block if insufficient, simulated top-up, and 1x refund.</p><span class="tag">workflow</span></li>
+  </ol>
+
+  <h2>5. Database Architecture (33 Physical Tables — CeylonGoDB V1.0.10)</h2>
+  <ol>
+    <li><a href="05-database/16-complete-database-erd.html">16. Complete Database ERD (33 Tables)</a><p>Full 33-table unified schema with PKs, FKs, composite keys, unique constraints, and crow's foot cardinalities.</p><span class="tag">erd</span></li>
+    <li><a href="05-database/17-domain-identity-admin-erd.html">17. Domain 1 ERD — Identity, Auth &amp; Admin</a><p>users, email challenges, password_resets, traveler_settings, notifications, admin_invitations, audit logs, versions.</p><span class="tag">erd</span></li>
+    <li><a href="05-database/18-domain-providers-listings-erd.html">18. Domain 2 ERD — Providers, Listings &amp; Slots</a><p>provider_profiles, provider_documents, listings, listing_verification, listing_media, inventory_units, availability_slots.</p><span class="tag">erd</span></li>
+    <li><a href="05-database/19-domain-bookings-wallet-erd.html">19. Domain 3 ERD — Bookings, Payments &amp; Wallets</a><p>bookings, booking_allocations, booking_status_history, booking_payments, provider_wallets, wallet_transactions.</p><span class="tag">erd</span></li>
+    <li><a href="05-database/20-domain-ai-recommendations-erd.html">20. Domain 4 ERD — AI Planner &amp; Recommendations</a><p>ai_conversations, ai_conversation_turns, ai_saved_trips, traveler_activity_events, homestay_wishlist.</p><span class="tag">erd</span></li>
+    <li><a href="05-database/21-domain-community-erd.html">21. Domain 5 ERD — Community &amp; Moderation</a><p>community_posts, community_post_media, community_comments, likes, saved_posts, community_reports.</p><span class="tag">erd</span></li>
+  </ol>
+
+  <h2>6. AI, Recommendations, Storage &amp; External Integrations</h2>
+  <ol>
+    <li><a href="06-ai-and-integrations/22-ai-travel-planner-workflow.html">22. AI Travel Planner Architecture &amp; Workflow</a><p>Multi-turn Gemini chat, catalog tools, weather, saved trips, reopen chat, and explicit booking confirmation.</p><span class="tag">workflow</span></li>
+    <li><a href="06-ai-and-integrations/23-recommendation-architecture.html">23. Personalized Recommendation Architecture</a><p>Deterministic content-based scoring (30/25/15/15/10/5%), consent control, time decay, and 7 sections.</p><span class="tag">dataflow</span></li>
+    <li><a href="06-ai-and-integrations/24-external-integrations-and-storage.html">24. External Integrations &amp; File Storage</a><p>Gemini, OpenWeatherMap, Geoapify, Leaflet/Google Maps, GIS, SMTP, and public vs auth-protected uploads/.</p><span class="tag">architecture</span></li>
+  </ol>
+</main>
+</html>

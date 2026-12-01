@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6de3e2b0-4452-4847-bc1e-8485a38ec26a",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-20-erd-ai\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\20-domain-ai-recommendations-erd.html",
+  "specification": {
+    "sha256": "80c6fd5d8cf65af03063ab049bbe61c5029c7c44e319e1398f7e65ea75ace821",
+    "bytes": 10402
+  },
+  "artifact": {
+    "sha256": "1be7935683bda454cd8412a18f9e4226f2279e38bce115a841a9f27fe8c59015",
+    "bytes": 893444
+  }
+}

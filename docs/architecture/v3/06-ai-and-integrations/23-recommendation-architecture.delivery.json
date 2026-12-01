@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7747de30-d4db-4b7d-9083-4625b676cff2",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-23-recommendations\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\06-ai-and-integrations\\23-recommendation-architecture.html",
+  "specification": {
+    "sha256": "52197529739817277db0a8f9e9bee602d38b7f7641b5695df01dd8e35480a31a",
+    "bytes": 2648
+  },
+  "artifact": {
+    "sha256": "6c562cf062198141f9d0f8fd334ad3adfb194b13da4428d6e87ba9fb58796250",
+    "bytes": 850649
+  }
+}

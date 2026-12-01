@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "6e080181-339c-44bf-aed4-f9ff75cd5853",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-06-use-cases\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\06-system-use-case-architecture.html",
+  "specification": {
+    "sha256": "06ed843b089494ad5387e2fbbe5ac015de0a49f91367ec2317fde9e24bc5422c",
+    "bytes": 4230
+  },
+  "artifact": {
+    "sha256": "b49be190ff84d6b92d15abce4c5444b82e0a83859e68b3130f3fcf1266337b1b",
+    "bytes": 862563
+  }
+}

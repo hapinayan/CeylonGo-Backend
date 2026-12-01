@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "968ed7d2-1230-4a3a-9484-fd9ddf67c308",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-24-ext-storage\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\06-ai-and-integrations\\24-external-integrations-and-storage.html",
+  "specification": {
+    "sha256": "e88a82a5628e5e0de92bfdcf448fc068c80d2d46517bd2fa7f08f1f37fe9cdb1",
+    "bytes": 2900
+  },
+  "artifact": {
+    "sha256": "4bf503924f326f2bafde563875df65c6b434176796cbce12458714fbb99bc668",
+    "bytes": 854625
+  }
+}

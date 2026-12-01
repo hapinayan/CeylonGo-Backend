@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2a8f03cc-3a85-4769-b68d-9a9c5646b66a",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-08-deployment\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\08-local-deployment-architecture.html",
+  "specification": {
+    "sha256": "cc90b8502afa8f2aef837d63d43c75939b38e5da1f325f66742ba405c618ebfc",
+    "bytes": 3116
+  },
+  "artifact": {
+    "sha256": "256e898b22217eaaa3296690fd98482048d2ac41e89e3f62de08eb7aaf83b53b",
+    "bytes": 854792
+  }
+}

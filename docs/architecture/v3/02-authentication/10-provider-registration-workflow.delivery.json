@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "22183161-5379-497a-9972-b4e97394cb01",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-10-provider-reg\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\02-authentication\\10-provider-registration-workflow.html",
+  "specification": {
+    "sha256": "eb3763a86d35036273e60ba9513965ca5d1d3fe8f1351a2569da64b8134dd3b8",
+    "bytes": 3293
+  },
+  "artifact": {
+    "sha256": "c05ef6795877f6f68789a4d1262134c9b0df763172a7839839cc56ade74dfc32",
+    "bytes": 858029
+  }
+}

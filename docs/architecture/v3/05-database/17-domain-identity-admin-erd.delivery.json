@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f214028a-deb9-42f4-a9b8-0340c72c0be8",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-17-erd-identity\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\17-domain-identity-admin-erd.html",
+  "specification": {
+    "sha256": "9b36ae7da69e03e6a9cf7da71e57fd155d31cc24c52eb4df92e296f4b6411f60",
+    "bytes": 18749
+  },
+  "artifact": {
+    "sha256": "d04d7675e45e4617fd3cef2046245593cc8e591c0501bdd17d7bf8fc17f411e6",
+    "bytes": 936182
+  }
+}

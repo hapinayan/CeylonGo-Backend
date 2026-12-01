@@ -1,0 +1,1775 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "startedAt": "2026-12-01T04:16:20.190Z",
+  "specification": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-19-erd-bookings\\candidate.json",
+    "sha256": "b699952343c3b7039143e299caa1b218233cac137fffb97152a7e02e4336c2d6",
+    "bytes": 17156
+  },
+  "artifact": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+    "sha256": "d345936a8251a0789ac17543679eaea04cc498cd79c577ca90720a7f2ba62a20",
+    "bytes": 926473
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-19-erd-bookings\\candidate.json",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "b699952343c3b7039143e299caa1b218233cac137fffb97152a7e02e4336c2d6",
+          "bytes": 17156
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 8,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/label-route-clearance",
+              "label": "actor_user_id",
+              "labelRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "segmentIndex": 1,
+              "labelRect": {
+                "x": 369.2,
+                "y": 820,
+                "width": 82.5,
+                "height": 14
+              },
+              "clearance": 0,
+              "intersectionLength": 14,
+              "threshold": 2,
+              "from": [
+                418.5,
+                1642
+              ],
+              "to": [
+                418.5,
+                544
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "point": [
+                356,
+                474
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "point": [
+                356,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                418.5,
+                1212
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "point": [
+                481,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                481,
+                544
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                418.5,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "fk_listings_users_0",
+                "from": "listings",
+                "to": "users",
+                "label": "decided_by",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                492,
+                544
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1777,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-19-erd-bookings\\candidate.json",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "05bc7737-122d-4a94-a02b-95728c37ac9b",
+        "ok": true,
+        "command": "deliver",
+        "type": "erd",
+        "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-19-erd-bookings\\candidate.json",
+        "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+        "specification": {
+          "sha256": "b699952343c3b7039143e299caa1b218233cac137fffb97152a7e02e4336c2d6",
+          "bytes": 17156
+        },
+        "artifact": {
+          "sha256": "d345936a8251a0789ac17543679eaea04cc498cd79c577ca90720a7f2ba62a20",
+          "bytes": 926473
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 8,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/label-route-clearance",
+              "label": "actor_user_id",
+              "labelRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "segmentIndex": 1,
+              "labelRect": {
+                "x": 369.2,
+                "y": 820,
+                "width": 82.5,
+                "height": 14
+              },
+              "clearance": 0,
+              "intersectionLength": 14,
+              "threshold": 2,
+              "from": [
+                418.5,
+                1642
+              ],
+              "to": [
+                418.5,
+                544
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "point": [
+                356,
+                474
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "point": [
+                356,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                418.5,
+                1212
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "point": [
+                481,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                481,
+                544
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                418.5,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "fk_listings_users_0",
+                "from": "listings",
+                "to": "users",
+                "label": "decided_by",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                492,
+                544
+              ]
+            }
+          ]
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/hapinayan/CeylonGo-Backend",
+          "revision": "81e62f7fdb80388ea978306729645cc99ab903eb",
+          "references": 1
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 238,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+        "artifact": {
+          "sha256": "d345936a8251a0789ac17543679eaea04cc498cd79c577ca90720a7f2ba62a20",
+          "bytes": 926473
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": [
+              "[composition/label-route-clearance] standard label \"actor_user_id\" on relationship id \"fk_booking_status_history_users_0\" (\"booking_status_history\" -> \"users\") is 0px from relationship id \"fk_provider_wallets_provider_profiles_0\" (\"provider_wallets\" -> \"provider_profiles\") segment 1 [418.5, 1642] -> [418.5, 544] with 14px hidden by the mask (minimum 2px) — use renderer-supported label controls (message y for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or adjust the other relationship route/via/channel."
+            ]
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": [
+              "[composition/proper-crossing] standard relationship id \"fk_bookings_listings_0\" (\"bookings\" -> \"listings\") crosses relationship id \"fk_booking_allocations_availability_slots_1\" (\"booking_allocations\" -> \"availability_slots\") at [356, 474]",
+              "[composition/proper-crossing] standard relationship id \"fk_bookings_listings_0\" (\"bookings\" -> \"listings\") crosses relationship id \"fk_booking_status_history_users_0\" (\"booking_status_history\" -> \"users\") at [356, 840]",
+              "[composition/proper-crossing] standard relationship id \"fk_bookings_listings_0\" (\"bookings\" -> \"listings\") crosses relationship id \"fk_provider_wallets_provider_profiles_0\" (\"provider_wallets\" -> \"provider_profiles\") at [418.5, 1212]",
+              "[composition/proper-crossing] standard relationship id \"fk_booking_allocations_availability_slots_1\" (\"booking_allocations\" -> \"availability_slots\") crosses relationship id \"fk_booking_status_history_users_0\" (\"booking_status_history\" -> \"users\") at [481, 840]",
+              "[composition/proper-crossing] standard relationship id \"fk_booking_allocations_availability_slots_1\" (\"booking_allocations\" -> \"availability_slots\") crosses relationship id \"fk_provider_wallets_provider_profiles_0\" (\"provider_wallets\" -> \"provider_profiles\") at [481, 544]",
+              "[composition/proper-crossing] standard relationship id \"fk_booking_status_history_users_0\" (\"booking_status_history\" -> \"users\") crosses relationship id \"fk_provider_wallets_provider_profiles_0\" (\"provider_wallets\" -> \"provider_profiles\") at [418.5, 840]",
+              "[composition/proper-crossing] standard relationship id \"fk_provider_wallets_provider_profiles_0\" (\"provider_wallets\" -> \"provider_profiles\") crosses relationship id \"fk_listings_users_0\" (\"listings\" -> \"users\") at [492, 544]"
+            ]
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "standard",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 8
+          },
+          "metrics": {
+            "properCrossings": 7,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 1,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 0,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 9,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 5,
+            "maxStretch": 1.762,
+            "routesOverSuggestedStretch": 2,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 139,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "fk_bookings_listings_0",
+                  "from": "bookings",
+                  "to": "listings",
+                  "label": "listing_id",
+                  "collectionIndex": 0,
+                  "artifactIndex": 1
+                },
+                "bends": 3,
+                "stretch": 1.036
+              },
+              {
+                "relationship": {
+                  "id": "fk_booking_status_history_bookings_1",
+                  "from": "booking_status_history",
+                  "to": "bookings",
+                  "label": "booking_id",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "bends": 4,
+                "stretch": 1.762,
+                "directCorridorBlockers": [
+                  {
+                    "id": "booking_allocations",
+                    "label": "booking_allocations",
+                    "box": [
+                      32,
+                      396,
+                      300,
+                      156
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "fk_booking_payments_bookings_0",
+                  "from": "booking_payments",
+                  "to": "bookings",
+                  "label": "booking_id",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "bends": 4,
+                "stretch": 1.327,
+                "directCorridorBlockers": [
+                  {
+                    "id": "booking_allocations",
+                    "label": "booking_allocations",
+                    "box": [
+                      32,
+                      396,
+                      300,
+                      156
+                    ]
+                  },
+                  {
+                    "id": "booking_status_history",
+                    "label": "booking_status_history",
+                    "box": [
+                      32,
+                      752,
+                      300,
+                      176
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "fk_wallet_transactions_bookings_0",
+                  "from": "wallet_transactions",
+                  "to": "bookings",
+                  "label": "booking_id",
+                  "collectionIndex": 8,
+                  "artifactIndex": 9
+                },
+                "bends": 4,
+                "stretch": 1.202,
+                "directCorridorBlockers": [
+                  {
+                    "id": "booking_allocations",
+                    "label": "booking_allocations",
+                    "box": [
+                      32,
+                      396,
+                      300,
+                      156
+                    ]
+                  },
+                  {
+                    "id": "booking_status_history",
+                    "label": "booking_status_history",
+                    "box": [
+                      32,
+                      752,
+                      300,
+                      176
+                    ]
+                  },
+                  {
+                    "id": "booking_payments",
+                    "label": "booking_payments",
+                    "box": [
+                      32,
+                      1248,
+                      300,
+                      256
+                    ]
+                  },
+                  {
+                    "id": "provider_wallets",
+                    "label": "provider_wallets",
+                    "box": [
+                      32,
+                      1564,
+                      300,
+                      156
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "fk_listings_users_0",
+                  "from": "listings",
+                  "to": "users",
+                  "label": "decided_by",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "bends": 4,
+                "stretch": 1.565,
+                "directCorridorBlockers": [
+                  {
+                    "id": "provider_profiles",
+                    "label": "provider_profiles",
+                    "box": [
+                      505,
+                      396,
+                      300,
+                      296
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "bookings"
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 9,
+            "semanticTextCount": 272
+          },
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "composition/label-route-clearance",
+              "label": "actor_user_id",
+              "labelRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "segmentIndex": 1,
+              "labelRect": {
+                "x": 369.2,
+                "y": 820,
+                "width": 82.5,
+                "height": 14
+              },
+              "clearance": 0,
+              "intersectionLength": 14,
+              "threshold": 2,
+              "from": [
+                418.5,
+                1642
+              ],
+              "to": [
+                418.5,
+                544
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "point": [
+                356,
+                474
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "point": [
+                356,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_bookings_listings_0",
+                "from": "bookings",
+                "to": "listings",
+                "label": "listing_id",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                418.5,
+                1212
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "point": [
+                481,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_allocations_availability_slots_1",
+                "from": "booking_allocations",
+                "to": "availability_slots",
+                "label": "slot_id, listing_id",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                481,
+                544
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_booking_status_history_users_0",
+                "from": "booking_status_history",
+                "to": "users",
+                "label": "actor_user_id",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "otherRelationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "point": [
+                418.5,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "fk_provider_wallets_provider_profiles_0",
+                "from": "provider_wallets",
+                "to": "provider_profiles",
+                "label": "provider_id",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "fk_listings_users_0",
+                "from": "listings",
+                "to": "users",
+                "label": "decided_by",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                492,
+                544
+              ]
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "05bc7737-122d-4a94-a02b-95728c37ac9b"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 3651,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "05bc7737-122d-4a94-a02b-95728c37ac9b",
+        "artifact": {
+          "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+          "sha256": "d345936a8251a0789ac17543679eaea04cc498cd79c577ca90720a7f2ba62a20",
+          "bytes": 926473
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1953,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 68,
+                "diagramChromePx": 78,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 2019,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 76,
+                "diagramChromePx": 84,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 2019,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 76,
+                "diagramChromePx": 84,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 2037,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 84,
+                "diagramChromePx": 94,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1953,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 68,
+                "diagramChromePx": 78,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 2019,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 76,
+                "diagramChromePx": 84,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 2019,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 76,
+                "diagramChromePx": 84,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 2037,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 84,
+                "diagramChromePx": 94,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1953,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 68,
+                "diagramChromePx": 78,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 2019,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 76,
+                "diagramChromePx": 84,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 2019,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 76,
+                "diagramChromePx": 84,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 2037,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 960,
+              "diagramWidth": 691,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 84,
+                "diagramChromePx": 94,
+                "svgPx": 1795,
+                "cardsPx": 0,
+                "viewBoxHeight": 2154
+              },
+              "viewBoxWidth": 829,
+              "minimumProjectedNodeTextPx": 7.501809408926417,
+              "minimumProjectedNonEdgeTextPx": 7.501809408926417,
+              "minimumProjectedEdgeTextPx": 7.501809408926417,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "bookings"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "19-domain-bookings-wallet-erd.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.finalize.json",
+    "summaryReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-12-01T04:16:26.864Z",
+  "durationMs": 6673,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.3",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.3",
+    "severity": "normal",
+    "summary": "Adds validate --json --with-layout and Atlas directed file imports; fixes Workflow clearance, Sequence WebM pulses, and Code Analysis recovery.",
+    "checkedAt": "2026-12-01T03:59:59.269Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.3. A previous check at 2026-12-01T03:59:59.269Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.3. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:2a03c40b9038e40108b92afa551c4934e5dd395aa27f0556d01223eb367ba4c3"
+  }
+}

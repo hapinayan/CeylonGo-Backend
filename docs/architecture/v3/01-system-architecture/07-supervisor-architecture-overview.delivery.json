@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3dd104f5-1e47-473b-bbfb-2c0574209b09",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-07-supervisor\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\07-supervisor-architecture-overview.html",
+  "specification": {
+    "sha256": "506433f4344d011df7af50b77fa41d710cf37863ec3e48595f6049bf8e51a29a",
+    "bytes": 3758
+  },
+  "artifact": {
+    "sha256": "48ac3d62006afaa75f0e1ceddde70bd5497d8fc5b24d45e730333e06a4117d93",
+    "bytes": 857772
+  }
+}

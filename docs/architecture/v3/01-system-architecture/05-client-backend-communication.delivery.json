@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "968422c9-a13a-48e1-8a1a-1cdbc3a2dab3",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-05-client-comm\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\05-client-backend-communication.html",
+  "specification": {
+    "sha256": "da0466208ffa0b66cc39570792534e282c262a1c6942e31f96993bcf09d39cf8",
+    "bytes": 2955
+  },
+  "artifact": {
+    "sha256": "e2b88062203fe6c07123c007ef88c6e0d4536f46adbf607a9fd650c8c0701810",
+    "bytes": 854616
+  }
+}

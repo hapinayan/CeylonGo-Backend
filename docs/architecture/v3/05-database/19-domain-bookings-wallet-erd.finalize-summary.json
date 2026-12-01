@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-19-erd-bookings\\candidate.json",
+    "sha256": "b699952343c3b7039143e299caa1b218233cac137fffb97152a7e02e4336c2d6",
+    "bytes": 17156
+  },
+  "artifact": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.html",
+    "sha256": "d345936a8251a0789ac17543679eaea04cc498cd79c577ca90720a7f2ba62a20",
+    "bytes": 926473
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.finalize.json",
+    "summaryReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\19-domain-bookings-wallet-erd.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.3",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.3",
+    "severity": "normal",
+    "summary": "Adds validate --json --with-layout and Atlas directed file imports; fixes Workflow clearance, Sequence WebM pulses, and Code Analysis recovery.",
+    "checkedAt": "2026-12-01T03:59:59.269Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.3. A previous check at 2026-12-01T03:59:59.269Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.3. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:2a03c40b9038e40108b92afa551c4934e5dd395aa27f0556d01223eb367ba4c3"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6673,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 5,
+      "routesOverSuggestedStretch": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "fk_bookings_listings_0",
+            "from": "bookings",
+            "to": "listings",
+            "label": "listing_id",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 1.036
+        },
+        {
+          "relationship": {
+            "id": "fk_booking_status_history_bookings_1",
+            "from": "booking_status_history",
+            "to": "bookings",
+            "label": "booking_id",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 4,
+          "stretch": 1.762,
+          "directCorridorBlockers": [
+            {
+              "id": "booking_allocations",
+              "label": "booking_allocations",
+              "box": [
+                32,
+                396,
+                300,
+                156
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "fk_booking_payments_bookings_0",
+            "from": "booking_payments",
+            "to": "bookings",
+            "label": "booking_id",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1.327,
+          "directCorridorBlockers": [
+            {
+              "id": "booking_allocations",
+              "label": "booking_allocations",
+              "box": [
+                32,
+                396,
+                300,
+                156
+              ]
+            },
+            {
+              "id": "booking_status_history",
+              "label": "booking_status_history",
+              "box": [
+                32,
+                752,
+                300,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "fk_wallet_transactions_bookings_0",
+            "from": "wallet_transactions",
+            "to": "bookings",
+            "label": "booking_id",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 4,
+          "stretch": 1.202,
+          "directCorridorBlockers": [
+            {
+              "id": "booking_allocations",
+              "label": "booking_allocations",
+              "box": [
+                32,
+                396,
+                300,
+                156
+              ]
+            },
+            {
+              "id": "booking_status_history",
+              "label": "booking_status_history",
+              "box": [
+                32,
+                752,
+                300,
+                176
+              ]
+            },
+            {
+              "id": "booking_payments",
+              "label": "booking_payments",
+              "box": [
+                32,
+                1248,
+                300,
+                256
+              ]
+            },
+            {
+              "id": "provider_wallets",
+              "label": "provider_wallets",
+              "box": [
+                32,
+                1564,
+                300,
+                156
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "fk_listings_users_0",
+            "from": "listings",
+            "to": "users",
+            "label": "decided_by",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "bends": 4,
+          "stretch": 1.565,
+          "directCorridorBlockers": [
+            {
+              "id": "provider_profiles",
+              "label": "provider_profiles",
+              "box": [
+                505,
+                396,
+                300,
+                296
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

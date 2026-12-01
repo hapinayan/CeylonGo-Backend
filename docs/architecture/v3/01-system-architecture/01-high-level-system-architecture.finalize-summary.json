@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-01-high-level\\candidate.json",
+    "sha256": "6bdc5ea1e3bf26716beceb9b2bc3d8bec8468d128a05e36d9704a94ce2c851fd",
+    "bytes": 4882
+  },
+  "artifact": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\01-high-level-system-architecture.html",
+    "sha256": "27e3b5f785153c60d878452dbb8c0c92bcf42e44c6244eea835446f9e696e4fe",
+    "bytes": 864918
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\01-high-level-system-architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\01-high-level-system-architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\01-system-architecture\\01-high-level-system-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.3",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.3",
+    "severity": "normal",
+    "summary": "Adds validate --json --with-layout and Atlas directed file imports; fixes Workflow clearance, Sequence WebM pulses, and Code Analysis recovery.",
+    "checkedAt": "2026-12-01T03:59:59.269Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.3. A previous check at 2026-12-01T03:59:59.269Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.3. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:2a03c40b9038e40108b92afa551c4934e5dd395aa27f0556d01223eb367ba4c3"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7397,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 2,
+      "routesOverSuggestedBends": 1,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "actors-mobile",
+            "from": "actors",
+            "to": "flutter",
+            "label": "Mobile UI",
+            "collectionIndex": 1,
+            "artifactIndex": 2
+          },
+          "right": {
+            "id": "web-gis",
+            "from": "angular",
+            "to": "ext_auth",
+            "label": "GIS / Leaflet",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            410.78061224489795,
+            196.37244897959184
+          ]
+        },
+        {
+          "left": {
+            "id": "mobile-api",
+            "from": "flutter",
+            "to": "fastapi",
+            "label": "REST JSON /api/v1",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "api-smtp",
+            "from": "fastapi",
+            "to": "ext_auth",
+            "label": "OTP &amp; Token Verify",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "point": [
+            544,
+            246
+          ],
+          "sharedNode": "fastapi"
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "web-gis",
+            "from": "angular",
+            "to": "ext_auth",
+            "label": "GIS / Leaflet",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 4,
+          "stretch": 2.213,
+          "directCorridorBlockers": [
+            {
+              "id": "flutter",
+              "label": "Flutter 3 Mobile App",
+              "box": [
+                310,
+                210,
+                210,
+                72
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "actors → flutter crosses angular → ext_auth: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "flutter → fastapi and fastapi → ext_auth cross next to fastapi: move node flutter or ext_auth so the two reach fastapi from different sides (for example one level with it, one directly above or below it)."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a2435867-1355-4dcd-9179-a883cbcdd11c",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-09-auth-seq\\candidate.json",
+  "output": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\02-authentication\\09-authentication-sequence.html",
+  "specification": {
+    "sha256": "e1f20905108ea2d425fa11f68baa74a2364f1b7070bd72cac76725d1fd7388c4",
+    "bytes": 2874
+  },
+  "artifact": {
+    "sha256": "92ba80ef626cecb0fda50b5e31fceb7d589fb4f71ee600214cbee4bb55155f8e",
+    "bytes": 851466
+  }
+}

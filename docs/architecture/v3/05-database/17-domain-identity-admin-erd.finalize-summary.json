@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\.archify\\v3-17-erd-identity\\candidate.json",
+    "sha256": "9b36ae7da69e03e6a9cf7da71e57fd155d31cc24c52eb4df92e296f4b6411f60",
+    "bytes": 18749
+  },
+  "artifact": {
+    "path": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\17-domain-identity-admin-erd.html",
+    "sha256": "d04d7675e45e4617fd3cef2046245593cc8e591c0501bdd17d7bf8fc17f411e6",
+    "bytes": 936182
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\17-domain-identity-admin-erd.finalize.json",
+    "summaryReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\17-domain-identity-admin-erd.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\hp\\Documents\\Hapinayan\\CeylonGo\\CeylonGo-Backend\\docs\\architecture\\v3\\05-database\\17-domain-identity-admin-erd.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.3",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.3",
+    "severity": "normal",
+    "summary": "Adds validate --json --with-layout and Atlas directed file imports; fixes Workflow clearance, Sequence WebM pulses, and Code Analysis recovery.",
+    "checkedAt": "2026-12-01T03:59:59.269Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.3. A previous check at 2026-12-01T03:59:59.269Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.3. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:2a03c40b9038e40108b92afa551c4934e5dd395aa27f0556d01223eb367ba4c3"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7517,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "fk_traveler_notifications_users_0",
+            "from": "traveler_notifications",
+            "to": "users",
+            "label": "recipient_user_id",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 4,
+          "stretch": 1.23,
+          "directCorridorBlockers": [
+            {
+              "id": "traveler_email_challenges",
+              "label": "traveler_email_challenges",
+              "box": [
+                32,
+                396,
+                300,
+                196
+              ]
+            },
+            {
+              "id": "provider_email_challenges",
+              "label": "provider_email_challenges",
+              "box": [
+                32,
+                892,
+                300,
+                196
+              ]
+            },
+            {
+              "id": "password_resets",
+              "label": "password_resets",
+              "box": [
+                32,
+                1148,
+                300,
+                156
+              ]
+            },
+            {
+              "id": "traveler_settings",
+              "label": "traveler_settings",
+              "box": [
+                32,
+                1364,
+                300,
+                256
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "fk_admin_invitations_users_0",
+            "from": "admin_invitations",
+            "to": "users",
+            "label": "invited_by_id",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 4,
+          "stretch": 1.172,
+          "directCorridorBlockers": [
+            {
+              "id": "traveler_email_challenges",
+              "label": "traveler_email_challenges",
+              "box": [
+                32,
+                396,
+                300,
+                196
+              ]
+            },
+            {
+              "id": "provider_email_challenges",
+              "label": "provider_email_challenges",
+              "box": [
+                32,
+                892,
+                300,
+                196
+              ]
+            },
+            {
+              "id": "password_resets",
+              "label": "password_resets",
+              "box": [
+                32,
+                1148,
+                300,
+                156
+              ]
+            },
+            {
+              "id": "traveler_settings",
+              "label": "traveler_settings",
+              "box": [
+                32,
+                1364,
+                300,
+                256
+              ]
+            },
+            {
+              "id": "traveler_notifications",
+              "label": "traveler_notifications",
+              "box": [
+                32,
+                1680,
+                300,
+                296
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

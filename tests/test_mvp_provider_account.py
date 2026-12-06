@@ -165,7 +165,7 @@ def test_provider_photo_validation_replacement_and_removal(
 
 
 def test_provider_settings_dashboard_and_suspension(managed):
-    client, (owner, other, admin, _), _ = managed
+    client, (owner, other, admin, traveler_headers), _ = managed
     profile = client.get(ME, headers=owner).json()
     assert client.get(SETTINGS, headers=owner).json() == {
         "dashboard_booking_limit": 5,
@@ -188,6 +188,7 @@ def test_provider_settings_dashboard_and_suspension(managed):
     db = next(dependency)
     try:
         traveler = db.scalar(select(MVPUser).where(MVPUser.role == "traveler"))
+        traveler_name, traveler_email = traveler.full_name, traveler.email
         host_ids = [profile["id"], client.get(ME, headers=other).json()["id"]]
         for index, (status, active, host) in enumerate(
             (
@@ -199,7 +200,7 @@ def test_provider_settings_dashboard_and_suspension(managed):
         ):
             listing = MVPListing(
                 provider_id=host_ids[host],
-                category="bike",
+                category="homestay" if host == 0 else "bike",
                 title=f"Rental {index}",
                 description="Rental",
                 district="Badulla",
@@ -246,6 +247,17 @@ def test_provider_settings_dashboard_and_suspension(managed):
     )
     assert len(data["recent_bookings"]) == len(data["upcoming_bookings"]) == 1
     assert data["upcoming_bookings"][0]["status"] == "confirmed"
+    recent = data["recent_bookings"][0]
+    assert recent["traveler_contact"]["full_name"] == traveler_name
+    assert data["upcoming_bookings"][0]["traveler_contact"]["email"] == traveler_email
+    bookings = API + "/provider/bookings"
+    owner_bookings = client.get(bookings, headers=owner).json()
+    assert all(row["traveler_contact"]["email"] == traveler_email for row in owner_bookings)
+    details = f"{bookings}/{recent['id']}"
+    assert client.get(details, headers=owner).json()["traveler_contact"] == recent["traveler_contact"]
+    assert client.get(details, headers=other).status_code == 404
+    assert client.get(details, headers=traveler_headers).status_code == 403
+    assert client.get(details).status_code == 401
     assert data["free_bookings_remaining"] == 1
     assert (
         client.post(

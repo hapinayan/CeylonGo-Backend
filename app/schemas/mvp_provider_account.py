@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 from app.schemas.mvp import ProviderResponse
 from app.schemas.mvp_account import PasswordChange
 from app.schemas.provider_auth import validate_provider_password_strength
-from app.schemas.mvp_homestay import HomestayBookingDetails
+from app.schemas.mvp_listing_verification import ProviderBookingDetails
 from app.schemas.provider_registration import DraftResponse, validate_sri_lankan_phone
 
 ProviderCategory = Literal[
@@ -142,8 +142,8 @@ class ProviderDashboard(BaseModel):
     confirmed_bookings: int
     completed_bookings: int
     cancelled_bookings: int
-    recent_bookings: list[HomestayBookingDetails]
-    upcoming_bookings: list[HomestayBookingDetails]
+    recent_bookings: list[ProviderBookingDetails]
+    upcoming_bookings: list[ProviderBookingDetails]
     wallet_balance: Decimal
     currency: Literal["LKR"] = "LKR"
     free_bookings_remaining: int

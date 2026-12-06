@@ -16,12 +16,10 @@ from app.schemas.mvp import (
     AvailabilitySlotCreate, AvailabilitySlotResponse, InventoryUnitCreate, InventoryUnitResponse,
     ListingCreateRequest, ListingMediaResponse, ServiceCategory,
 )
-from app.schemas.mvp_homestay import HomestayBookingDetails
 from app.schemas.mvp_listing_verification import (
     AdminReviewListing, EvidenceFileResponse, EvidenceReviewRequest, EvidenceUpdate, FileKind,
     ListingDecisionHistory,
     ListingDraftUpdate, ProviderBookingDetails, ReviewListing, RoomDetails, RoomUpdate,
-    TravelerContact,
 )
 from app.schemas.mvp_rental import RentalUnitUpdate
 from app.services import mvp_activity, mvp_guide, mvp_homestay, mvp_rental
@@ -373,7 +371,7 @@ def edit_slot(listing_id: int, slot_id: int, payload: AvailabilitySlotCreate, db
     return slot
 
 
-@router.get("/provider/bookings", response_model=list[HomestayBookingDetails])
+@router.get("/provider/bookings", response_model=list[ProviderBookingDetails])
 def provider_bookings(db: DB, provider: Provider, status: Literal[
     "pending", "confirmed", "completed", "cancelled", "rejected"
 ] | None = None, limit: int = Query(25, ge=1, le=100), offset: int = Query(0, ge=0),
@@ -383,7 +381,7 @@ def provider_bookings(db: DB, provider: Provider, status: Literal[
         query = query.where(MVPBooking.status == status)
     if category:
         query = query.where(MVPListing.category == category)
-    return [mvp_homestay.booking_details(item) for item in db.scalars(
+    return [mvp_homestay.provider_booking_details(item) for item in db.scalars(
         query.order_by(MVPBooking.id.desc()).offset(offset).limit(limit)
     )]
 
@@ -395,12 +393,8 @@ def provider_booking(booking_id: int, db: DB, provider: Provider):
     ))
     if not booking:
         raise HTTPException(404, "Booking not found")
-    return ProviderBookingDetails(
-        **mvp_homestay.booking_details(booking).model_dump(),
-        traveler_contact=(TravelerContact.model_validate(booking.traveler)
-                          if booking.listing.category in {
-                              "adventure", "guide", "bike", "bicycle",
-                          } else None),
+    return mvp_homestay.provider_booking_details(
+        booking, contact_categories=("homestay", "adventure", "guide", "bike", "bicycle")
     )
 
 

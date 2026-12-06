@@ -4,7 +4,7 @@ Endpoints for Booking Creation with Atomic Slot Allocation, Status Transitions, 
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.admin_roles import MVP_ADMIN_ROLES
 from app.core.mvp_security import get_current_mvp_user, require_mvp_role
@@ -32,7 +32,7 @@ def create_booking(
     return booking
 
 
-@router.get("/my", response_model=list[BookingResponse])
+@router.get("/my", response_model=list[BookingDetailResponse])
 def get_my_bookings(
     current_user: MVPUser = Depends(require_mvp_role("traveler")),
     db: Session = Depends(get_mvp_db),
@@ -45,7 +45,10 @@ def get_my_bookings(
         query = query.join(MVPListing).filter(MVPListing.category == category)
     if before_id is not None:
         query = query.filter(MVPBooking.id < before_id)
-    return query.order_by(MVPBooking.id.desc()).limit(limit).all()
+    return (
+        query.options(selectinload(MVPBooking.payments))
+        .order_by(MVPBooking.id.desc()).limit(limit).all()
+    )
 
 
 @router.get("/{booking_id}", response_model=BookingDetailResponse)

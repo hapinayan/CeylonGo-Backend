@@ -131,6 +131,9 @@ def test_homestay_verification_and_existing_booking_paths(managed):
         assert client.post(path + "/submit", headers=host).status_code == 200
     approved = client.post(review + "/decision", headers=admin, json={"approval_status": "approved"})
     assert approved.status_code == 200, approved.text
+    assert approved.json()["is_active"] is False
+    assert client.get(public).status_code == 404
+    assert client.post(path + "/publish", headers=host).status_code == 200
     card = client.get(public).json()
     assert "details" not in card and "files" not in card and "links" not in card
     assert card["cover_photo_id"] == photo_id
@@ -253,12 +256,17 @@ def test_shared_service_approval_rules(managed, category):
                                     json={"status": "verified"}).status_code == 200
     submitted = client.post(path + "/submit", headers=host)
     assert submitted.status_code == 200, submitted.text
+    assert client.post(path + "/publish", headers=host).status_code == 409
     decision = client.post(f"{PREFIX}/admin/listings/{identifier}/decision", headers=admin,
                            json={"approval_status": "approved"})
     assert decision.status_code == 200, decision.text
-    if category in {"adventure", "bike", "bicycle"}:
-        assert client.get(public).status_code == 404
-        assert client.post(path + "/publish", headers=host).status_code == 200
+    assert decision.json()["is_active"] is False
+    assert client.get(public).status_code == 404
+    assert client.post(path + "/publish", headers=host).status_code == 200
+    assert client.get(public).status_code == 200
+    assert client.post(path + "/unpublish", headers=host).status_code == 200
+    assert client.get(public).status_code == 404
+    assert client.post(path + "/publish", headers=host).status_code == 200
     assert client.get(public).status_code == 200
     assert client.patch(path, headers=host, json={"locality": "Bandarawela"}).json()["verification_status"] == "draft"
     assert client.get(public).status_code == 404
@@ -301,6 +309,7 @@ def test_mvp_guide_packages_booking_payment_and_wishlist(managed):
     assert [item["id"] for item in review["details"]["packages"]] == [first, second]
     assert client.post(f"{PREFIX}/admin/listings/{listing}/decision", headers=admin,
                        json={"approval_status": "approved"}).status_code == 200
+    assert client.post(provider + "/publish", headers=host).status_code == 200
     found = client.get(f"{PREFIX}/tour-guides", params={"destination": "ella"}).json()["items"]
     assert [item["listing"]["id"] for item in found] == [listing]
     assert found[0]["profile"]["categories"] == ["cultural_heritage"]

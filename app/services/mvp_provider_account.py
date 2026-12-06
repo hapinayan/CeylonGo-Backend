@@ -248,6 +248,7 @@ def dashboard(db, user):
         .where(listing.provider_id == profile.id)
         .options(
             selectinload(booking.listing),
+            selectinload(booking.traveler),
             selectinload(booking.payments),
             selectinload(booking.allocations),
         )
@@ -283,8 +284,8 @@ def dashboard(db, user):
         confirmed_bookings=states.get("confirmed", 0),
         completed_bookings=states.get("completed", 0),
         cancelled_bookings=states.get("cancelled", 0),
-        recent_bookings=[mvp_homestay.booking_details(item) for item in recent],
-        upcoming_bookings=[mvp_homestay.booking_details(item) for item in upcoming],
+        recent_bookings=[mvp_homestay.provider_booking_details(item) for item in recent],
+        upcoming_bookings=[mvp_homestay.provider_booking_details(item) for item in upcoming],
         wallet_balance=summary["balance"],
         free_bookings_remaining=summary["free_bookings_remaining"],
         net_commission_paid=summary["net_commission_paid"],

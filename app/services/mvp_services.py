@@ -1112,9 +1112,7 @@ class MVPAdminService:
         listing.decided_at = now
         listing.decision_reason = reason or None
         listing.updated_at = now
-        listing.is_active = (
-            decision == "approved" and listing.category not in {"adventure", "bike", "bicycle"}
-        )
+        listing.is_active = False
 
         # Audit log (single subject: subject_listing_id)
         audit = MVPAdminAuditLog(

@@ -205,6 +205,9 @@ def test_activity_booking_payment_and_cancellation(activity):
                        json={**payment, "card_number": "placeholder"}).status_code == 422
     assert client.post("payments/simulate", headers=traveler, json=payment).json()["status"] == "demo_failed"
     assert client.patch(path + "/status", headers=provider, json=confirm).status_code == 409
+    failed_history = client.get("bookings/my", headers=traveler).json()[0]
+    assert failed_history["payments"][0]["status"] == "demo_failed"
+    assert client.get("bookings/my", headers=stranger).json() == []
     payment.update(request_key=str(uuid4()), simulate_outcome="success", attempt_no=2)
     paid = client.post("payments/simulate", headers=traveler, json=payment)
     assert paid.status_code == 200, paid.text
@@ -217,12 +220,17 @@ def test_activity_booking_payment_and_cancellation(activity):
     assert client.patch(path + "/status", headers=provider, json=confirm).json()["status"] == "confirmed"
     cancelled = client.patch(path + "/status", headers=traveler, json={"to_status": "cancelled"})
     assert cancelled.json()["status"] == "cancelled"
+    history = client.get("bookings/my", headers=traveler).json()[0]
+    assert history["status"] == "cancelled"
+    assert history["payments"] == details["payments"]
     assert client.get(public + "/availability").json()[0]["remaining_capacity"] == 2
     other_booking = client.post("bookings", headers=stranger,
                                 json={**payload, "request_key": str(uuid4())}).json()["id"]
     pay_later = {"booking_id": other_booking, "request_key": str(uuid4())}
     assert client.post("payments/at-location", headers=stranger, json=pay_later).json()["status"] == "unpaid"
     assert client.get(f"bookings/{other_booking}", headers=stranger).json()["status"] == "pending"
+    at_location = client.get("bookings/my", headers=stranger).json()[0]["payments"][0]
+    assert (at_location["method"], at_location["status"]) == ("at_location", "unpaid")
     accepted = client.patch(f"bookings/{other_booking}/status", headers=provider, json=confirm)
     assert accepted.json()["status"] == "confirmed"
     assert client.post("payments/at-location", headers=stranger, json=pay_later).json()["status"] == "unpaid"

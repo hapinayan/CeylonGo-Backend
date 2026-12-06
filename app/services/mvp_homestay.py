@@ -17,6 +17,7 @@ from app.schemas.mvp import ListingResponse
 from app.schemas.mvp_homestay import (
     HomestayBookingDetails, HomestayDetails, HomestayMetadata, HomestayQuote, StayDates,
 )
+from app.schemas.mvp_listing_verification import ProviderBookingDetails, TravelerContact
 from app.services import mvp_listing_verification as verification
 
 SRI_LANKA = timezone(timedelta(hours=5, minutes=30))
@@ -302,3 +303,16 @@ def book(db: Session, traveler: MVPUser, listing_id: int, start: datetime, end: 
         db.rollback()
         raise HTTPException(409, "Booking conflicts with an existing request") from None
     return booking
+
+
+def provider_booking_details(
+    booking: MVPBooking, *, contact_categories: tuple[str, ...] = ("homestay",)
+) -> ProviderBookingDetails:
+    """Serialize only after the caller has verified provider ownership."""
+    contact = (
+        TravelerContact.model_validate(booking.traveler)
+        if booking.listing.category in contact_categories else None
+    )
+    return ProviderBookingDetails(
+        **booking_details(booking).model_dump(), traveler_contact=contact
+    )

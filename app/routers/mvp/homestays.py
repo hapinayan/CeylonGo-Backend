@@ -1,9 +1,9 @@
 from datetime import date
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import func, or_, select, true
+from sqlalchemy import Unicode, func, literal, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.core.mvp_security import require_mvp_role
@@ -23,10 +23,22 @@ Provider = Annotated[MVPUser, Depends(require_mvp_role("provider"))]
 SCAN_LIMIT = 500
 
 
+def _literal_substring(column, term: str, *, sql_server: bool):
+    # CHARINDEX and INSTR search plain text, including SQL LIKE metacharacters.
+    value = func.lower(column)
+    needle = func.lower(literal(term, type_=Unicode()))
+    if sql_server:
+        return func.charindex(needle, value) > 0
+    return func.instr(value, needle) > 0
+
+
 @router.get("", response_model=HomestayPage)
 def search(
     db: DB,
     destination: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    name: Annotated[str | None, Query(min_length=1, max_length=160)] = None,
+    district: Annotated[str | None, Query(min_length=1, max_length=80)] = None,
+    sort_by: Literal["newest", "price_asc", "price_desc"] = "newest",
     check_in: date | None = None,
     check_out: date | None = None,
     guests: Annotated[int | None, Query(ge=1, le=50)] = None,
@@ -49,22 +61,28 @@ def search(
         service.nights_for(*window)
 
     query = service.listing_details(service.public_query()).order_by(MVPListing.id.desc())
+    sql_server = db.get_bind().dialect.name == "mssql"
     if destination:
-        term = destination.strip().lower()
+        term = destination.strip()
         if not term:
             raise HTTPException(422, "Destination cannot be blank")
         query = query.where(or_(
-            func.lower(MVPListing.district).contains(term, autoescape=True),
-            func.lower(MVPListing.locality).contains(term, autoescape=True),
-            func.lower(MVPListing.title).contains(term, autoescape=True),
+            _literal_substring(MVPListing.district, term, sql_server=sql_server),
+            _literal_substring(MVPListing.locality, term, sql_server=sql_server),
+            _literal_substring(MVPListing.title, term, sql_server=sql_server),
         ))
+    if name and name.strip():
+        query = query.where(_literal_substring(MVPListing.title, name.strip(), sql_server=sql_server))
+    if district and district.strip():
+        query = query.where(func.lower(MVPListing.district) == district.strip().lower())
+    price_sort = sort_by != "newest"
     enabled = verification.installed(db)
-    if before_id is not None:
+    if before_id is not None and not price_sort:
         query = query.where(MVPListing.id < before_id)
     requested_amenities = set(amenities or [])
     items = []
     scanned, cursor = 0, None
-    while scanned < SCAN_LIMIT:
+    while price_sort or scanned < SCAN_LIMIT:
         batch = query if cursor is None else query.where(MVPListing.id < cursor)
         rows = db.scalars(batch.limit(50)).all()
         for row in rows:
@@ -93,11 +111,25 @@ def search(
                                  (min_price is None or rate >= min_price)
                                  and (max_price is None or rate <= max_price))
             items.append(item)
-            if len(items) == limit:
+            if len(items) == limit and not price_sort:
                 more = db.scalar(query.where(MVPListing.id < cursor).limit(1))
                 return HomestayPage(items=items, next_before_id=cursor if more else None)
         if len(rows) < 50:
-            return HomestayPage(items=items, next_before_id=None)
+            if not price_sort:
+                return HomestayPage(items=items, next_before_id=None)
+            direction = 1 if sort_by == "price_asc" else -1
+            items.sort(key=lambda item: (direction * item.price, -item.id))
+            start = 0
+            if before_id is not None:
+                position = next((i for i, item in enumerate(items) if item.id == before_id), None)
+                if position is None:
+                    raise HTTPException(422, "Homestay page cursor is no longer valid")
+                start = position + 1
+            page = items[start:start + limit]
+            return HomestayPage(
+                items=page,
+                next_before_id=page[-1].id if start + limit < len(items) else None,
+            )
     more = db.scalar(query.where(MVPListing.id < cursor).limit(1))
     return HomestayPage(items=items, next_before_id=cursor if more else None)
 

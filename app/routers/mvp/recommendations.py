@@ -17,6 +17,7 @@ from app.schemas.mvp_recommendations import (
 from app.services import (
     mvp_recommendation_activity as activity,
     mvp_recommendations as rec,
+    mvp_review,
 )
 
 router = APIRouter(prefix="/recommendations", tags=["MVP Recommendations"])
@@ -28,9 +29,11 @@ PublicID = Annotated[int, Path(gt=0, le=2**63 - 1)]
 
 def group(engine, kind, limit, source=None):
     ranked = rec.select_diverse(engine.rank(kind, source), limit)
+    items = engine.cards([ranked])[0]
+    mvp_review.attach_listing_ratings(engine.db, items)
     return RecommendationGroup(
         recommendation_type=kind,
-        items=engine.cards([ranked])[0],
+        items=items,
     )
 
 
@@ -97,6 +100,7 @@ def home(
             sections[kind] = rec.select_diverse(ranked, limit)
             used.update(entry[0].id for entry in sections[kind])
     cards = engine.cards([sections[kind] for kind in kinds])
+    mvp_review.attach_listing_ratings(db, [card for group_cards in cards for card in group_cards])
     return HomeRecommendations(
         sections=[
             RecommendationGroup(recommendation_type=kind, items=items)

@@ -239,6 +239,8 @@ class ListingResponse(BaseModel):
     is_active: bool
     media: list[ListingMediaResponse] = []
     units: list[InventoryUnitResponse] = []
+    rating: float | None = None
+    review_count: int = 0
     created_at: datetime
 
 

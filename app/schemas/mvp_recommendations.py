@@ -129,6 +129,7 @@ class RecommendationCard(BaseModel):
     currency: str | None
     pricing_unit: PricingUnit | None
     rating: float | None = None
+    review_count: int = 0
     recommendation_score: float
     recommendation_reason: str
     detail_route: str

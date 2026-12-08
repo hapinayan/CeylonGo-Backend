@@ -17,7 +17,7 @@ from app.schemas.mvp_guide import (
 )
 from app.schemas.mvp_homestay import StayDates, WishlistState
 from app.schemas.tour_guide import GuideCategoryInfo
-from app.services import mvp_guide, mvp_homestay
+from app.services import mvp_guide, mvp_homestay, mvp_review
 from app.services import mvp_listing_verification as verification
 
 router = APIRouter(tags=["MVP Tour Guides"])
@@ -69,8 +69,10 @@ def _details(db, listing):
 def _page(db, query, limit, offset):
     query = query.order_by(MVPListing.id.desc()).offset(offset).limit(limit + 1)
     listings = db.scalars(query).all()
+    cards = [_details(db, listing) for listing in listings[:limit]]
+    mvp_review.attach_listing_ratings(db, cards)
     return GuidePage(
-        items=[_details(db, listing) for listing in listings[:limit]],
+        items=cards,
         next_offset=offset + limit if len(listings) > limit else None,
     )
 
@@ -103,7 +105,9 @@ def wishlist(db: DB, traveler: Traveler, limit: int = Query(20, ge=1, le=100),
 
 @router.get("/tour-guides/{listing_id}", response_model=GuideDetails)
 def details(listing_id: int, db: DB):
-    return _details(db, _listing(db, listing_id))
+    item = _details(db, _listing(db, listing_id))
+    mvp_review.attach_listing_ratings(db, [item])
+    return item
 
 
 @router.get("/tour-guides/{listing_id}/packages", response_model=list[GuidePackageDetails])

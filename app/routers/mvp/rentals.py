@@ -10,7 +10,7 @@ from app.models.mvp import MVPHomestayWishlist, MVPListing, MVPListingVerificati
 from app.routers.mvp.activities import (
     published_listings, require_listing_wishlist, save_listing_wishlist,
 )
-from app.routers.mvp.homestays import DB, Traveler
+from app.routers.mvp.homestays import _literal_substring, DB, Traveler
 from app.routers.rental_reviews import RentalReviewListResponse
 from app.routers.rental_vehicles import rental_category_items
 from app.schemas.mvp_rental import (
@@ -136,7 +136,7 @@ def discover(
     query = _published()
     for value, column in ((district, MVPListing.district), (city, MVPListing.locality)):
         if value and (term := value.strip().lower()):
-            query = query.where(func.lower(column).contains(term, autoescape=True))
+            query = query.where(_literal_substring(column, term, sql_server=db.get_bind().dialect.name == "mssql"))
     if vehicle_type:
         query = query.where(MVPListing.category == vehicle_type)
     if vehicle_subtype or transmission:

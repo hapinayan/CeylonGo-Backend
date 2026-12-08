@@ -37,6 +37,7 @@ from app.routers.mvp.planner import router as planner_router
 from app.routers.mvp.artisans import router as artisans_router
 from app.routers.mvp.tour_guides import router as tour_guides_router
 from app.routers.mvp.rentals import router as rentals_router
+from app.routers.mvp.reviews import router as reviews_router
 from app.routers.mvp.listing_management import router as listing_management_router
 from app.routers.mvp.account import router as account_router
 from app.routers.mvp.provider_account import router as provider_account_router
@@ -119,6 +120,7 @@ def create_mvp_app() -> FastAPI:
         app.include_router(artisans_router, prefix=prefix_base)
         app.include_router(tour_guides_router, prefix=prefix_base)
         app.include_router(rentals_router, prefix=prefix_base)
+        app.include_router(reviews_router, prefix=prefix_base)
         app.include_router(listing_management_router, prefix=prefix_base)
         app.include_router(payments_router, prefix=prefix_base)
         app.include_router(community_router, prefix=prefix_base)

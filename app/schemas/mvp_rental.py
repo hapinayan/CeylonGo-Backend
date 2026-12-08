@@ -37,6 +37,8 @@ class RentalCard(RentalVehicleListItem):
     free_cancellation_hours: int | None = None
     fuel_policy: Literal["same_to_same", "full_to_full", "not_applicable"] | None = None
     is_insured: bool | None = None
+    rating: float | None = None
+    review_count: int = 0
 
 
 class RentalPage(RentalVehiclePagination):

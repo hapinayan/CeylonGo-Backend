@@ -15,6 +15,7 @@ from app.schemas.mvp_homestay import (
 )
 from app.services import mvp_homestay as service
 from app.services import mvp_listing_verification as verification
+from app.services import mvp_review
 
 router = APIRouter(prefix="/homestays", tags=["MVP Homestays"])
 DB = Annotated[Session, Depends(get_mvp_db)]
@@ -95,10 +96,13 @@ def search(
             items.append(item)
             if len(items) == limit:
                 more = db.scalar(query.where(MVPListing.id < cursor).limit(1))
+                mvp_review.attach_listing_ratings(db, items)
                 return HomestayPage(items=items, next_before_id=cursor if more else None)
         if len(rows) < 50:
+            mvp_review.attach_listing_ratings(db, items)
             return HomestayPage(items=items, next_before_id=None)
     more = db.scalar(query.where(MVPListing.id < cursor).limit(1))
+    mvp_review.attach_listing_ratings(db, items)
     return HomestayPage(items=items, next_before_id=cursor if more else None)
 
 
@@ -119,15 +123,19 @@ def wishlist(
         query = query.where(MVPListing.id < before_id)
     rows = db.scalars(query.order_by(MVPListing.id.desc()).limit(limit + 1)).all()
     enabled = verification.installed(db)
+    items = [service.serialize(row, enabled) for row in rows[:limit]]
+    mvp_review.attach_listing_ratings(db, items)
     return HomestayPage(
-        items=[service.serialize(row, enabled) for row in rows[:limit]],
+        items=items,
         next_before_id=rows[limit - 1].id if len(rows) > limit else None,
     )
 
 
 @router.get("/{listing_id}", response_model=HomestayDetails)
 def detail(listing_id: int, db: DB):
-    return service.serialize(service.get_public(db, listing_id, details=True), verification.installed(db))
+    item = service.serialize(service.get_public(db, listing_id, details=True), verification.installed(db))
+    mvp_review.attach_listing_ratings(db, [item])
+    return item
 
 
 @router.get("/{listing_id}/availability", response_model=HomestayQuote)

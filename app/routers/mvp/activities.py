@@ -17,7 +17,7 @@ from app.schemas.mvp_activity import (
     ActivitySlotDetails,
 )
 from app.schemas.mvp_homestay import WishlistState
-from app.services import mvp_activity, mvp_homestay
+from app.services import mvp_activity, mvp_homestay, mvp_review
 from app.services import mvp_listing_verification as verification
 
 router = APIRouter(prefix="/activities", tags=["MVP Activities"])
@@ -83,7 +83,9 @@ def _page(db, query, limit, offset):
             MVPListingVerification.listing_id.in_([item.id for item in items[:limit]])
         ))
     } if items else {}
-    return ActivityPage(items=[_details(item, data.get(item.id, {})) for item in items[:limit]],
+    cards = [_details(item, data.get(item.id, {})) for item in items[:limit]]
+    mvp_review.attach_listing_ratings(db, cards)
+    return ActivityPage(items=cards,
                         next_offset=offset + limit if len(items) > limit else None)
 
 
@@ -156,7 +158,9 @@ def wishlist(db: DB, traveler: Traveler, limit: int = Query(20, ge=1, le=100),
 @router.get("/{listing_id}", response_model=ActivityDetails)
 def details(listing_id: int, db: DB):
     listing = _listing(db, listing_id)
-    return _details(listing, verification.details(db, listing))
+    item = _details(listing, verification.details(db, listing))
+    mvp_review.attach_listing_ratings(db, [item])
+    return item
 
 
 @router.get("/{listing_id}/availability", response_model=list[ActivitySlotDetails])

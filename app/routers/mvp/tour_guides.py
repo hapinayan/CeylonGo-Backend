@@ -1,14 +1,14 @@
 from datetime import date, timedelta
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import func, or_, true
+from sqlalchemy import or_, true
 from sqlalchemy.orm import selectinload
 
 from app.models.mvp import MVPAvailabilitySlot, MVPHomestayWishlist, MVPListing
 from app.routers.mvp.activities import (
     published_listings, require_listing_wishlist, save_listing_wishlist,
 )
-from app.routers.mvp.homestays import Traveler
+from app.routers.mvp.homestays import Traveler, _literal_substring
 from app.routers.mvp.listing_management import DB, Provider
 from app.routers.mvp.listings import _public_response
 from app.routers.tour_guide_public import list_tour_guide_categories
@@ -85,9 +85,10 @@ def discover(
     verification.require_schema(db)
     query = _published()
     if destination and (term := destination.strip().lower()):
+        sql_server = db.get_bind().dialect.name == "mssql"
         query = query.where(or_(
-            func.lower(MVPListing.district).contains(term, autoescape=True),
-            func.lower(MVPListing.locality).contains(term, autoescape=True),
+            _literal_substring(MVPListing.district, term, sql_server=sql_server),
+            _literal_substring(MVPListing.locality, term, sql_server=sql_server),
         ))
     return _page(db, query, limit, offset)
 

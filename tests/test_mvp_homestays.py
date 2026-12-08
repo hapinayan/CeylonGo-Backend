@@ -1,10 +1,12 @@
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
+from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -15,6 +17,7 @@ from app.models.mvp import (
     MVPAvailabilitySlot, MVPBase, MVPInventoryUnit, MVPListing, MVPListingMedia,
     MVPProviderProfile, MVPUser,
 )
+from app.routers.mvp.homestays import _literal_substring
 from app.schemas.mvp_homestay import StayDates
 from app.services.mvp_homestay import SRI_LANKA, stay_window
 
@@ -171,3 +174,102 @@ def test_book_payment_and_host_confirmation(homestay, payment):
     assert client.get(detail, headers=traveler).json()["status"] == "confirmed"
     assert client.patch(status_url, headers=traveler, json={"to_status": "cancelled"}).status_code == 200
     assert [item["id"] for item in client.get(root + "/availability", params=dates).json()["available_rooms"]] == [room]
+
+
+def test_homestay_name_district_and_effective_price_pagination(homestay):
+    client, existing_id, *_ = homestay
+    db = client.app.dependency_overrides[get_mvp_db]
+    with contextmanager(db)() as session:
+        provider_id = session.get(MVPListing, existing_id).provider_id
+        for name, district, price, room_price in [
+            ("Ella Ridge", "Badulla", "9000", "5000"),
+            ("Ella Garden", "Badulla", "5000", "9500"),
+            ("Ella Court", "Kandy", "4000", "4000"),
+            ("Forest Lodge", "Badulla", "3500", "3500"),
+            ("Ella Fallback", "Badulla", "5000", None),
+        ]:
+            listing = MVPListing(provider_id=provider_id, category="homestay",
+                                 title=name, description="Synthetic test homestay",
+                                 district=district, locality="Ella", price=Decimal(price),
+                                 approval_status="approved", is_active=True)
+            session.add(listing)
+            session.flush()
+            session.add(MVPInventoryUnit(
+                listing_id=listing.id, provider_id=provider_id, label="Double Room",
+                capacity=2, room_metadata=None if room_price is None else '{"nightly_price":"' + room_price + '"}',
+            ))
+        session.commit()
+    url = f"{API}/homestays"
+    for sort, titles in [
+        ("price_asc", ["Ella Fallback", "Ella Ridge", "Ella View", "Ella Garden"]),
+        ("price_desc", ["Ella Garden", "Ella View", "Ella Fallback", "Ella Ridge"]),
+        ("newest", ["Ella Fallback", "Ella Garden", "Ella Ridge", "Ella View"]),
+    ]:
+        params = {"name": "ella", "district": "badulla", "sort_by": sort, "limit": 1}
+        seen = []
+        for _ in titles:
+            response = client.get(url, params=params)
+            assert response.status_code == 200, response.text
+            data = response.json()
+            item, = data["items"]
+            seen.append(item["title"])
+            assert Decimal(item["price"]) == {
+                "Ella Fallback": 5000, "Ella Ridge": 5000, "Ella View": 8500, "Ella Garden": 9500,
+            }[item["title"]]
+            params["before_id"] = data["next_before_id"]
+        assert params["before_id"] is None
+        assert seen == titles
+
+    for sort in ("price_asc", "price_desc"):
+        response = client.get(url, params={"sort_by": sort, "before_id": 99999})
+        assert response.status_code == 422
+        assert response.json()["detail"] == "Homestay page cursor is no longer valid"
+
+
+def test_homestay_literal_name_and_destination(homestay):
+    client, existing_id, *_ = homestay
+    db = client.app.dependency_overrides[get_mvp_db]
+    title = "[QA-SP] 50%_off/route O'Brien ගෙදර"
+    with contextmanager(db)() as session:
+        provider_id = session.get(MVPListing, existing_id).provider_id
+        for candidate, district, locality in [
+            (title, "Badulla", "Ella [North]"),
+            (title, "Kandy", "Elsewhere"),
+            ("QA-SP 50XXoffroute OBrien", "Badulla", "Ella North"),
+        ]:
+            session.add(MVPListing(
+                provider_id=provider_id, category="homestay", title=candidate,
+                description="Literal search fixture", district=district, locality=locality,
+                price=Decimal("5000"), approval_status="approved", is_active=True,
+            ))
+        session.commit()
+
+    url = f"{API}/homestays"
+    for term in (title, "[qa-sp]", "] 50", "50%", "%_", "_off", "off/route", "o'BRIEN", "ගෙදර"):
+        response = client.get(url, params={"name": term, "district": "bADULLA"})
+        assert response.status_code == 200, response.text
+        assert [item["title"] for item in response.json()["items"]] == [title]
+
+    for term in ("[north]", "50%_", "o'brien"):
+        response = client.get(url, params={"destination": term, "district": "Badulla"})
+        assert response.status_code == 200
+        assert [item["title"] for item in response.json()["items"]] == [title]
+
+    assert client.get(url, params={"name": ""}).status_code == 422
+    assert client.get(url, params={"name": "   "}).json() == client.get(url).json()
+    for term in ("missing homestay", "' OR '1'='1"):
+        response = client.get(url, params={"name": term})
+        assert response.status_code == 200
+        assert response.json() == {"items": [], "next_before_id": None}
+
+
+def test_sql_server_literal_substring_compiles_to_a_bound_value():
+    term = "[QA-SP] 50%_off/route O'Brien ගෙදර"
+    statement = select(MVPListing.id).where(
+        _literal_substring(MVPListing.title, term, sql_server=True)
+    )
+    compiled = statement.compile(dialect=mssql.dialect())
+    assert "charindex" in str(compiled).lower()
+    assert " like " not in str(compiled).lower()
+    assert term not in str(compiled)
+    assert term in compiled.params.values()

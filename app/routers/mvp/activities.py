@@ -11,7 +11,7 @@ from app.models.mvp import (
     MVPAvailabilitySlot, MVPHomestayWishlist, MVPListing, MVPListingVerification,
     MVPProviderProfile, MVPUser,
 )
-from app.routers.mvp.homestays import DB, Traveler
+from app.routers.mvp.homestays import DB, Traveler, _literal_substring
 from app.schemas.mvp_activity import (
     ActivityCategory, ActivityDetails, ActivityMetadata, ActivityPage, ActivityPhoto,
     ActivitySlotDetails,
@@ -109,10 +109,13 @@ def discover(
 ):
     verification.require_schema(db)
     query = published_listings("adventure")
-    if destination:
-        term = destination.strip().lower()
-        query = query.where(or_(*(func.lower(column).contains(term, autoescape=True)
-                                  for column in (MVPListing.district, MVPListing.locality))))
+    term = (destination or "").strip().lower()
+    if term:
+        sql_server = db.get_bind().dialect.name == "mssql"
+        query = query.where(or_(
+            _literal_substring(MVPListing.district, term, sql_server=sql_server),
+            _literal_substring(MVPListing.locality, term, sql_server=sql_server),
+        ))
     if min_price is not None and max_price is not None and min_price > max_price:
         raise HTTPException(422, "Minimum price exceeds maximum price")
     if min_price is not None:

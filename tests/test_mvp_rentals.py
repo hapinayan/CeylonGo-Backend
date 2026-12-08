@@ -143,6 +143,9 @@ def test_rental_angular_endpoints_on_empty_and_populated_mvp(managed):
     assert [item["id"] for item in found.json()["items"]] == [listing_id]
     assert not client.get(endpoint, params={**params, "transmission": "single_speed"}).json()["items"]
     assert not client.get(endpoint, params={**params, "page": 2}).json()["items"]
+    for term in ("[abc]", "%", "_", "\u0d9c\u0db8"):
+        response = client.get(endpoint, params={"city": term})
+        assert response.status_code == 200 and response.json()["items"] == []
     detail = client.get(public).json()
     assert detail["location"]["location_name"] == "Ella station"
     assert detail["rental"]["rental_terms"] == "Return to the pickup office"

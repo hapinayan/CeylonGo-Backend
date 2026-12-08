@@ -54,7 +54,7 @@ def activity(tmp_path, monkeypatch):
     engine.dispose()
 
 
-def setup_listing(activity):
+def setup_listing(activity, *, locality="Ella"):
     client, (provider, other, admin, traveler, stranger), photo = activity
     result = client.post("provider/listings", headers=provider, json={"category": "adventure"})
     assert result.status_code == 201, result.text
@@ -69,7 +69,7 @@ def setup_listing(activity):
     }
     result = client.patch(manage, headers=provider, json={
         "title": "Ella Ridge Hike", "description": "A guided hike along the ridge.",
-        "district": "Badulla", "locality": "Ella", "latitude": "6.8667",
+        "district": "Badulla", "locality": locality, "latitude": "6.8667",
         "longitude": "81.0466", "price": "2500.00", "activity": config,
     })
     assert result.status_code == 200, result.text
@@ -168,6 +168,19 @@ def test_activity_discovery_wishlist_and_provider_lifecycle(activity):
     }).status_code == 200
     assert client.get(public).status_code == 404
     assert client.post(manage + "/publish", headers=provider).status_code == 409
+
+
+def test_activity_destination_search_treats_unicode_and_metacharacters_literally(activity):
+    client, _, _ = activity
+    _, _, _, _, booking, _ = setup_listing(activity, locality="Ella [A]_100% \u0d9c\u0db8")
+    for destination in ("bADULLa", "ELLA [a]", "_100%", "\u0d9c\u0db8"):
+        result = client.get("activities", params={"destination": destination})
+        assert result.status_code == 200, result.text
+        assert [row["id"] for row in result.json()["items"]] == [booking["listing_id"]]
+    for destination in ("[QA-SP]", "[B]", "Ella Ridge Hike"):
+        result = client.get("activities", params={"destination": destination})
+        assert result.status_code == 200, result.text
+        assert result.json()["items"] == []
 
 
 def test_activity_booking_payment_and_cancellation(activity):

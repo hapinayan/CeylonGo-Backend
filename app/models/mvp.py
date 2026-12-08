@@ -558,13 +558,43 @@ class MVPCommunityReport(MVPBase):
 
 
 # ============================================================================
+# 16b. listing_reviews
+# ============================================================================
+class MVPListingReview(MVPBase):
+    __tablename__ = "listing_reviews"
+    __table_args__ = (
+        UniqueConstraint("booking_id", name="uq_listing_reviews_booking"),
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_listing_reviews_rating"),
+        CheckConstraint("status IN ('published', 'hidden', 'withdrawn')", name="ck_listing_reviews_status"),
+    )
+
+    id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
+    booking_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("bookings.id"), nullable=False, index=True)
+    listing_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("listings.id"), nullable=False, index=True)
+    traveler_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False, index=True)
+    rating: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    comment: Mapped[str | None] = mapped_column(Unicode(500), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="published", server_default=text("'published'"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    moderated_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=True)
+    moderated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    moderation_reason: Mapped[str | None] = mapped_column(Unicode(500), nullable=True)
+
+    booking: Mapped["MVPBooking"] = relationship("MVPBooking")
+    listing: Mapped["MVPListing"] = relationship("MVPListing")
+    traveler: Mapped["MVPUser"] = relationship("MVPUser", foreign_keys=[traveler_id])
+    moderator: Mapped["MVPUser | None"] = relationship("MVPUser", foreign_keys=[moderated_by])
+
+
+# ============================================================================
 # 17. admin_audit_logs
 # ============================================================================
 class MVPAdminAuditLog(MVPBase):
     __tablename__ = "admin_audit_logs"
     __table_args__ = (
         CheckConstraint(
-            "action IN ('user_status', 'provider_decision', 'listing_decision', 'post_moderation')",
+            "action IN ('user_status', 'provider_decision', 'listing_decision', 'post_moderation', 'review_moderation')",
             name="ck_admin_audit_logs_action",
         ),
     )
@@ -576,6 +606,7 @@ class MVPAdminAuditLog(MVPBase):
     subject_provider_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("provider_profiles.id"), nullable=True)
     subject_listing_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("listings.id"), nullable=True)
     subject_post_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("community_posts.id"), nullable=True)
+    subject_review_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("listing_reviews.id"), nullable=True)
     reason: Mapped[str] = mapped_column(Unicode(500), nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 

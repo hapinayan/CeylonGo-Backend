@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
@@ -19,7 +20,7 @@ from app.schemas.mvp_rental import (
     RentalWishlistAction, RentalWishlistStatus, Transmission,
 )
 from app.schemas.rental_vehicle import RentalCategoryItem
-from app.services import mvp_rental
+from app.services import mvp_rental, mvp_review
 from app.services import mvp_listing_verification as verification
 
 router = APIRouter(tags=["MVP Bike and Bicycle Rentals"])
@@ -38,8 +39,57 @@ def _vehicle(db, vehicle_id):
     return vehicle
 
 
-def _listing_data(data):
-    return RentalMetadata.model_validate(data["rental"]) if data.get("rental") else None
+def _dedupe_specs(raw: str | None) -> str | None:
+    if not raw:
+        return raw
+    seen: set[str] = set()
+    items: list[str] = []
+    for part in raw.split("|"):
+        clean = part.strip()
+        key = clean.casefold()
+        if clean and key not in seen:
+            seen.add(key)
+            items.append(clean)
+    return " | ".join(items) if items else None
+
+
+def _sanitize_requirements(raw: str | None, category: str | None) -> str | None:
+    if not raw:
+        return raw
+    seen: set[str] = set()
+    kept: list[str] = []
+    # Split on sentence boundaries ('. ' or '.\n' or trailing '.') while keeping punctuation.
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\n+", raw.strip()) if p.strip()]
+    for part in parts:
+        lower = part.casefold()
+        if category == "bicycle":
+            is_no_license = "no motorized driving licen" in lower or "no driving licen" in lower
+            is_moto_license = (
+                "motorcycle" in lower
+                or "motorbike" in lower
+                or "original license at pickup" in lower
+                or "original driving license at pickup" in lower
+                or ("driving licen" in lower and not is_no_license)
+            )
+            if is_moto_license and not is_no_license:
+                continue
+        key = lower.rstrip(".")
+        if key not in seen:
+            seen.add(key)
+            kept.append(part)
+    return " ".join(kept) if kept else None
+
+
+def _listing_data(data, category: str | None = None):
+    if not data.get("rental"):
+        return None
+    rental = RentalMetadata.model_validate(data["rental"])
+    return rental.model_copy(
+        update={
+            "specifications": _dedupe_specs(rental.specifications),
+            "requirements": _sanitize_requirements(rental.requirements, category),
+        }
+    )
 
 
 def _photos(request, vehicle, data):
@@ -62,7 +112,7 @@ def _photos(request, vehicle, data):
     ]
 
 
-def _card(vehicle, rental, photos):
+def _card(vehicle, rental, photos, summary=None):
     category = vehicle.category
     if rental and category == "bike":
         category = rental.subtype
@@ -84,6 +134,8 @@ def _card(vehicle, rental, photos):
         seating_capacity=rental.seating_capacity if rental else None,
         location_name=rental.pickup_name if rental else None,
         cancellation_policy=rental.cancellation_policy if rental else None,
+        rating=summary.average_rating if summary else None,
+        review_count=summary.total_reviews if summary else 0,
         created_at=vehicle.created_at,
     )
 
@@ -105,11 +157,13 @@ def _page(request, db, query, page, limit, sort_by="newest"):
             )
         )
     } if vehicles else {}
+    summaries = mvp_review.get_listing_rating_summaries(db, vehicle_ids) if vehicles else {}
     items = []
     for vehicle in vehicles:
         details = data.get(vehicle.id, {})
         items.append(_card(
-            vehicle, _listing_data(details), _photos(request, vehicle, details),
+            vehicle, _listing_data(details, vehicle.category), _photos(request, vehicle, details),
+            summaries.get(vehicle.id),
         ))
     return RentalPage(
         total=total, page=page, limit=limit, pages=(total + limit - 1) // limit,
@@ -185,9 +239,10 @@ def categories(db: DB):
 def details(vehicle_id: int, request: Request, db: DB):
     vehicle = _vehicle(db, vehicle_id)
     data = verification.details(db, vehicle)
-    rental, photos = _listing_data(data), _photos(request, vehicle, data)
+    rental, photos = _listing_data(data, vehicle.category), _photos(request, vehicle, data)
+    summary = mvp_review.get_listing_rating_summaries(db, [vehicle.id]).get(vehicle.id)
     return RentalDetails(
-        **_card(vehicle, rental, photos).model_dump(), rental=rental, images=photos,
+        **_card(vehicle, rental, photos, summary).model_dump(), rental=rental, images=photos,
         requires_driving_license=vehicle.category == "bike",
         location={
             "location_name": rental.pickup_name if rental else vehicle.locality,
@@ -210,8 +265,25 @@ def images(vehicle_id: int, request: Request, db: DB):
 def reviews(vehicle_id: int, db: DB, limit: int = Query(20, ge=1, le=100),
             page: int = Query(1, ge=1)):
     _vehicle(db, vehicle_id)
-    return RentalReviewListResponse(items=[], total=0, average_rating=0, page=page,
-                                    limit=limit, pages=0)
+    res = mvp_review.get_public_reviews(db, vehicle_id, page, limit)
+    return RentalReviewListResponse(
+        items=[
+            {
+                "id": item.id,
+                "reviewer_name": item.reviewer_name,
+                "rating": str(item.rating),
+                "title": None,
+                "comment": item.comment,
+                "created_at": item.created_at,
+            }
+            for item in res.items
+        ],
+        total=res.total,
+        average_rating=res.summary.average_rating or 0,
+        page=res.page,
+        limit=res.limit,
+        pages=res.pages,
+    )
 
 
 @router.get("/rental-vehicles/{vehicle_id}/availability", response_model=RentalQuote)

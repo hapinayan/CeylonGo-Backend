@@ -268,3 +268,22 @@ def test_rental_fleet_booking_payments_and_transactional_inventory(managed):
                       headers=provider).json()[0]["id"] == second_id
     assert client.patch(f"{url}/{second_id}/status", headers=provider,
                         json={"to_status": "completed"}).json()["status"] == "completed"
+
+
+def test_rental_metadata_sanitization_helpers():
+    from app.routers.mvp.rentals import _dedupe_specs, _sanitize_requirements
+
+    assert _dedupe_specs("Helmet included | Helmet included | Lock") == "Helmet included | Lock"
+    noisy_reqs = (
+        "No motorized driving license required for bicycles. Minimum age: 18 years. "
+        "No motorized driving license required for bicycles. Minimum age: 18 years. "
+        "Valid motorcycle driving license required. Provider checks the original license at pickup."
+    )
+    cleaned_bicycle = _sanitize_requirements(noisy_reqs, "bicycle")
+    assert cleaned_bicycle == "No motorized driving license required for bicycles. Minimum age: 18 years."
+    assert "Valid motorcycle driving license required" not in cleaned_bicycle
+    cleaned_bike = _sanitize_requirements(
+        "Valid motorcycle driving license required. Valid motorcycle driving license required.",
+        "bike",
+    )
+    assert cleaned_bike == "Valid motorcycle driving license required."

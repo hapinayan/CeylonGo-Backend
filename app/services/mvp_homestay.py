@@ -18,6 +18,7 @@ from app.schemas.mvp_homestay import (
     HomestayBookingDetails, HomestayDetails, HomestayMetadata, HomestayQuote, StayDates,
 )
 from app.schemas.mvp_listing_verification import ProviderBookingDetails, TravelerContact
+from app.services import mvp_booking_email
 from app.services import mvp_listing_verification as verification
 
 SRI_LANKA = timezone(timedelta(hours=5, minutes=30))
@@ -302,6 +303,7 @@ def book(db: Session, traveler: MVPUser, listing_id: int, start: datetime, end: 
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "Booking conflicts with an existing request") from None
+    mvp_booking_email.booking_committed(db, booking, status="pending")
     return booking
 
 

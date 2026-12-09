@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any, Generator, Sequence
 
 logger = logging.getLogger("ceylongo_migrate")
+COMMUNITY_TEST_DATABASE = "CeylonGoDB_Community_Test"
 
 ALLOWED_INTEGRATION_TARGET_VERSIONS: frozenset[str] = frozenset({
     "037",
@@ -911,6 +912,9 @@ def cmd_baseline(config: DatabaseConfig, migrations_dir: Path, confirmed: bool =
         print("Pass '--yes' to confirm that you intend to register migrations 001-006 as baseline.")
         return 1
 
+    if config.database.strip().casefold() == COMMUNITY_TEST_DATABASE.casefold():
+        raise MigrationError("Community test migrations require scripts.community_migrate.")
+
     migrations = discover_migrations(migrations_dir)
     baseline_migrations = [m for m in migrations if int(m.version) <= 6]
     if len(baseline_migrations) != 6:
@@ -960,6 +964,47 @@ def cmd_baseline(config: DatabaseConfig, migrations_dir: Path, confirmed: bool =
         conn.close()
 
 
+def apply_pending_migrations(connection, pending: Sequence[MigrationFile], *, verbose=False) -> None:
+    """Execute batches and ledger inserts on an already guarded connection."""
+    cursor = connection.cursor()
+    for idx, m in enumerate(pending, 1):
+        print(f"\n[{idx}/{len(pending)}] Applying Migration {m.version}: {m.filename}")
+        start_time = time.perf_counter()
+
+        try:
+            # Execute batches within isolated transaction
+            for b_idx, batch in enumerate(m.batches, 1):
+                if verbose:
+                    print(f"  -> Executing batch {b_idx}/{len(m.batches)}...")
+                cursor.execute(batch)
+
+            duration_ms = int((time.perf_counter() - start_time) * 1000)
+
+            # Record execution in history table
+            cursor.execute("""
+                INSERT INTO dbo.schema_migrations (
+                    version, filename, checksum, applied_at, execution_time_ms, execution_method
+                ) VALUES (?, ?, ?, GETUTCDATE(), ?, 'executed');
+            """, (m.version, m.filename, m.checksum, duration_ms))
+
+            # Commit migration transaction
+            connection.commit()
+            print(f"  [APPLIED] Migration {m.version} completed successfully in {duration_ms}ms ({len(m.batches)} batch(es)).")
+
+        except Exception as err:
+            connection.rollback()
+            preview = batch.strip()[:300] if "batch" in locals() else "N/A"
+            logger.error(f"Migration {m.version} failed: {err}")
+            raise BatchExecutionError(
+                version=m.version,
+                filename=m.filename,
+                batch_index=b_idx if "b_idx" in locals() else 1,
+                total_batches=len(m.batches),
+                sql_preview=preview,
+                original_error=err,
+            ) from err
+
+
 def cmd_upgrade(
     config: DatabaseConfig,
     migrations_dir: Path,
@@ -979,6 +1024,9 @@ def cmd_upgrade(
         print("\n[ABORTED] Database upgrade requires explicit confirmation.")
         print("Pass '--yes' to confirm applying pending migrations to the database.")
         return 1
+
+    if config.database.strip().casefold() == COMMUNITY_TEST_DATABASE.casefold():
+        raise MigrationError("Community test migrations require scripts.community_migrate.")
 
     isolated = config.integration_opt_in is not None or (
         config.database.strip().casefold() == "ceylongodb_integrationtest"
@@ -1093,43 +1141,7 @@ def cmd_upgrade(
 
             print(f"\nStarting upgrade of '{current_db}' ({len(pending)} pending migrations)...")
 
-            cursor = conn.cursor()
-            for idx, m in enumerate(pending, 1):
-                print(f"\n[{idx}/{len(pending)}] Applying Migration {m.version}: {m.filename}")
-                start_time = time.perf_counter()
-
-                try:
-                    # Execute batches within isolated transaction
-                    for b_idx, batch in enumerate(m.batches, 1):
-                        if verbose:
-                            print(f"  -> Executing batch {b_idx}/{len(m.batches)}...")
-                        cursor.execute(batch)
-
-                    duration_ms = int((time.perf_counter() - start_time) * 1000)
-
-                    # Record execution in history table
-                    cursor.execute("""
-                        INSERT INTO dbo.schema_migrations (
-                            version, filename, checksum, applied_at, execution_time_ms, execution_method
-                        ) VALUES (?, ?, ?, GETUTCDATE(), ?, 'executed');
-                    """, (m.version, m.filename, m.checksum, duration_ms))
-
-                    # Commit migration transaction
-                    conn.commit()
-                    print(f"  [APPLIED] Migration {m.version} completed successfully in {duration_ms}ms ({len(m.batches)} batch(es)).")
-
-                except Exception as err:
-                    conn.rollback()
-                    preview = batch.strip()[:300] if "batch" in locals() else "N/A"
-                    logger.error(f"Migration {m.version} failed: {err}")
-                    raise BatchExecutionError(
-                        version=m.version,
-                        filename=m.filename,
-                        batch_index=b_idx if "b_idx" in locals() else 1,
-                        total_batches=len(m.batches),
-                        sql_preview=preview,
-                        original_error=err,
-                    ) from err
+            apply_pending_migrations(conn, pending, verbose=verbose)
 
             print(f"\n[SUCCESS] All {len(pending)} pending migrations applied successfully.\n")
             return 0

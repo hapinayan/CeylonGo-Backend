@@ -12,6 +12,7 @@ from sqlalchemy import and_, case, false, func, or_, select, true
 from sqlalchemy.orm import aliased, selectinload, undefer
 
 from app.models.mvp import (
+    ArtisanListingSettings,
     MVPAvailabilitySlot as Slot,
     MVPBooking as Booking,
     MVPHomestayWishlist as Wishlist,
@@ -24,6 +25,7 @@ from app.schemas.mvp_activity import ActivityMetadata
 from app.schemas.mvp_recommendations import Category, RecommendationCard, normalize
 from app.services import (
     mvp_activity,
+    mvp_artisan_subscription,
     mvp_homestay,
     mvp_listing_verification as verification,
 )
@@ -298,6 +300,20 @@ def load_catalog(db, category=None, district=None, sources=()):
     if sources:
         candidate_query = or_(candidate_query, Listing.id.in_(sources))
     rows = db.scalars(base.where(candidate_query).order_by(Listing.id)).all()
+    artisan_ids = [row.id for row in rows if row.category == "artisan"]
+    if artisan_ids:
+        settings_map = {
+            s.listing_id: s
+            for s in db.scalars(
+                select(ArtisanListingSettings).where(ArtisanListingSettings.listing_id.in_(artisan_ids))
+            )
+        }
+        rows = [
+            row
+            for row in rows
+            if row.category != "artisan"
+            or mvp_artisan_subscription.is_artisan_publicly_eligible(row, settings_map.get(row.id))
+        ]
     ids = [row.id for row in rows]
     extra = (
         {

@@ -23,6 +23,7 @@ from app.schemas.mvp_listing_verification import (
 )
 from app.schemas.mvp_rental import RentalUnitUpdate
 from app.services import mvp_activity, mvp_guide, mvp_homestay, mvp_rental
+from app.services import mvp_artisan_subscription
 from app.services import mvp_listing_verification as service
 from app.services.mvp_services import MVPListingService
 
@@ -103,6 +104,9 @@ def publish(listing_id: int, db: DB, provider: Provider):
         raise HTTPException(409, "Only approved listings may be published")
     service.require_motorbike_compliance(db, listing)
     listing.is_active = True
+    if listing.category == "artisan":
+        settings = mvp_artisan_subscription.ensure_artisan_settings(db, listing)
+        mvp_artisan_subscription.start_trial_if_needed(settings)
     service.commit(db)
     return service.review(db, listing)
 

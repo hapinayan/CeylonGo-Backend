@@ -1,8 +1,12 @@
-from datetime import datetime, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Generic, Literal, TypeVar
+from uuid import UUID
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+VisitMode = Literal["appointment", "walk_in", "both"]
+VALID_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 class OpeningDay(BaseModel):
@@ -85,8 +89,13 @@ class ArtisanDetails(ArtisanBusiness):
     is_verified: bool
     is_featured: Literal[False] = False
     approval_status: str
-    average_rating: None = None
-    total_reviews: Literal[0] = 0
+    average_rating: float | None = None
+    total_reviews: int = 0
+    visit_mode: VisitMode = "walk_in"
+    opening_days: list[str] | None = None
+    opening_time: str | None = None
+    closing_time: str | None = None
+    visitor_instructions: str | None = None
     images: list[ArtisanImage]
     business_images: list[ArtisanImage]
     created_at: datetime
@@ -153,3 +162,127 @@ class WishlistCheck(BaseModel):
     listing_id: int
     is_saved: bool
     wishlist_id: int | None
+
+
+class ArtisanVisitSettingsInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    visit_mode: VisitMode
+    opening_days: list[str] | None = None
+    opening_time: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
+    closing_time: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
+    visitor_instructions: str | None = Field(default=None, max_length=500)
+
+    @field_validator("opening_days")
+    @classmethod
+    def validate_days(cls, value: list[str] | None):
+        if value is None:
+            return None
+        cleaned = []
+        for day in value:
+            d = day.strip()[:3].title()
+            if d not in VALID_WEEKDAYS:
+                raise ValueError(f"Invalid day '{day}'. Expected one of {VALID_WEEKDAYS}")
+            if d not in cleaned:
+                cleaned.append(d)
+        return cleaned
+
+    @model_validator(mode="after")
+    def validate_walkin_hours(self):
+        if self.opening_time and self.closing_time and self.opening_time >= self.closing_time:
+            raise ValueError("Closing time must be after opening time")
+        if (self.opening_time is None) != (self.closing_time is None):
+            raise ValueError("Both opening_time and closing_time must be provided together")
+        return self
+
+
+class ArtisanVisitSettingsResponse(BaseModel):
+    listing_id: int
+    visit_mode: VisitMode
+    opening_days: list[str] | None
+    opening_time: str | None
+    closing_time: str | None
+    visitor_instructions: str | None
+    updated_at: datetime
+
+
+class ArtisanSlotInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    slot_date: date
+    start_time: time
+    end_time: time
+    max_visitors: int = Field(ge=1, le=200)
+    is_open: bool = True
+
+    @model_validator(mode="after")
+    def validate_times(self):
+        if self.start_time.tzinfo is not None or self.end_time.tzinfo is not None:
+            raise ValueError("Use Sri Lanka local clock times without timezone offset")
+        if self.start_time >= self.end_time:
+            raise ValueError("end_time must be after start_time")
+        return self
+
+
+class ArtisanSlotUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    max_visitors: int | None = Field(default=None, ge=1, le=200)
+    is_open: bool | None = None
+
+
+class ArtisanSlotResponse(BaseModel):
+    id: int
+    listing_id: int
+    slot_date: date
+    start_time: str
+    end_time: str
+    starts_at: datetime
+    ends_at: datetime
+    max_visitors: int
+    booked_visitors: int
+    remaining_visitors: int
+    is_open: bool
+    has_bookings: bool = False
+
+
+class ArtisanAppointmentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    slot_id: int = Field(gt=0)
+    visitor_count: int = Field(ge=1, le=50)
+    request_key: UUID | None = None
+
+
+class ArtisanSubscriptionStatus(BaseModel):
+    listing_id: int
+    visit_mode: VisitMode
+    approval_status: str
+    is_active: bool
+    is_publicly_eligible: bool
+    trial_status: Literal["not_started", "active", "exhausted"]
+    trial_appointments_completed: int
+    trial_appointments_limit: int = 3
+    trial_started_at: datetime | None
+    trial_expires_at: datetime | None
+    subscription_status: Literal["none", "active", "expired"]
+    subscription_started_at: datetime | None
+    subscription_expires_at: datetime | None
+    payment_required: bool
+    listing_fee_lkr: Decimal = Decimal("500.00")
+    subscription_days: int = 30
+    wallet_balance: Decimal
+
+
+class ArtisanSubscriptionPayRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm_payment: bool
+    request_key: UUID
+
+    @field_validator("request_key", mode="before")
+    @classmethod
+    def canonical_uuid(cls, value):
+        if not isinstance(value, str) or str(UUID(value)) != value:
+            raise ValueError("Use a lowercase, hyphenated UUID")
+        return value

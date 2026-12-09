@@ -33,7 +33,7 @@ from app.schemas.mvp_review import (
 )
 from app.services import mvp_listing_verification as verification
 
-REVIEWABLE_CATEGORIES = frozenset({"homestay", "adventure", "guide", "bike", "bicycle"})
+REVIEWABLE_CATEGORIES = frozenset({"homestay", "adventure", "guide", "bike", "bicycle", "artisan"})
 
 
 def _utc_now() -> datetime:

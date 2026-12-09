@@ -239,6 +239,28 @@ class MVPListingVerification(MVPBase):
     details: Mapped[str] = mapped_column(Unicode(), nullable=False)
 
 
+class ArtisanListingSettings(MVPBase):
+    __tablename__ = "artisan_listing_settings"
+    __table_args__ = (
+        CheckConstraint("visit_mode IN ('appointment', 'walk_in', 'both')", name="ck_artisan_visit_mode"),
+        CheckConstraint("trial_appointments_completed >= 0", name="ck_artisan_trial_appts"),
+    )
+
+    listing_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("listings.id"), primary_key=True)
+    visit_mode: Mapped[str] = mapped_column(String(32), default="walk_in", server_default=text("'walk_in'"), nullable=False)
+    opening_days: Mapped[str | None] = mapped_column(Unicode(200), nullable=True)
+    opening_time: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    closing_time: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    visitor_instructions: Mapped[str | None] = mapped_column(Unicode(500), nullable=True)
+    trial_started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    trial_expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    trial_appointments_completed: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"), nullable=False)
+    subscription_started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    subscription_expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
 
 # ============================================================================
 # 7. provider_documents
@@ -348,13 +370,13 @@ class MVPBooking(MVPBase):
     @property
     def booking_reference(self):
         prefix = {
-            "adventure": "ACT", "guide": "GUIDE", "bike": "RENT", "bicycle": "RENT",
+            "adventure": "ACT", "guide": "GUIDE", "bike": "RENT", "bicycle": "RENT", "artisan": "ART",
         }.get(self.listing.category)
         return f"{prefix}-{self.id}" if prefix else None
 
     @property
     def slot_id(self):
-        if self.listing.category in {"adventure", "guide"} and len(self.allocations) == 1:
+        if self.listing.category in {"adventure", "guide", "artisan"} and len(self.allocations) == 1:
             return self.allocations[0].slot_id
         return None
 

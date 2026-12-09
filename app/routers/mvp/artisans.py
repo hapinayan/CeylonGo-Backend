@@ -1,14 +1,18 @@
 import json
+from datetime import date, datetime, time, timezone
+from decimal import Decimal
 from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import case, false, func, or_, select, true
-from sqlalchemy.orm import selectinload
+from sqlalchemy import and_, case, false, func, or_, select, true
+from sqlalchemy.orm import Session, selectinload
 
 from app.models.mvp import (
-    MVPInventoryUnit, MVPListing, MVPListingMedia, MVPListingVerification, MVPHomestayWishlist,
+    ArtisanListingSettings, MVPAvailabilitySlot, MVPBooking, MVPBookingAllocation,
+    MVPInventoryUnit, MVPListing, MVPListingMedia, MVPListingReview,
+    MVPListingVerification, MVPHomestayWishlist,
 )
 from app.routers.mvp.activities import (
     published_listings, require_listing_wishlist, save_listing_wishlist,
@@ -16,11 +20,19 @@ from app.routers.mvp.activities import (
 from app.routers.mvp.homestays import Traveler
 from app.routers.mvp.listing_management import DB, Provider
 from app.routers.provider_registration import validate_and_save_image
+from app.schemas.mvp import AvailabilitySlotCreate, BookingCreateRequest, BookingResponse
 from app.schemas.mvp_artisan import (
-    ArtisanBusiness, ArtisanDetails, ArtisanImage, OpeningDay, Page, ProductDetails,
-    ProductImage, ProductInput, WishlistCheck, WishlistItem,
+    ArtisanAppointmentCreate, ArtisanBusiness, ArtisanDetails, ArtisanImage,
+    ArtisanSlotInput, ArtisanSlotResponse, ArtisanSlotUpdate,
+    ArtisanSubscriptionPayRequest, ArtisanSubscriptionStatus,
+    ArtisanVisitSettingsInput, ArtisanVisitSettingsResponse,
+    OpeningDay, Page, ProductDetails, ProductImage, ProductInput, WishlistCheck, WishlistItem,
 )
+from app.services import mvp_artisan_subscription as sub_service
 from app.services import mvp_listing_verification as verification
+from app.services import mvp_wallet
+from app.services import mvp_booking_email
+from app.services.mvp_services import MVPBookingService, MVPListingService
 
 router = APIRouter(tags=["MVP Artisans"])
 ARTISAN = published_listings("artisan")
@@ -45,9 +57,36 @@ def _page(db, query, page, size):
     return rows, dict(total=total, page=page, page_size=size, total_pages=(total + size - 1) // size)
 
 
+def _eligible_artisan_clause(now_utc: datetime | None = None):
+    now = now_utc or sub_service.utc_now_naive()
+    s = ArtisanListingSettings
+    return or_(
+        s.listing_id.is_(None),
+        and_(s.subscription_expires_at.is_not(None), s.subscription_expires_at > now),
+        and_(s.visit_mode == "appointment", s.trial_appointments_completed < sub_service.ARTISAN_TRIAL_APPOINTMENTS_LIMIT),
+        and_(
+            s.visit_mode == "walk_in",
+            s.trial_started_at.is_not(None),
+            or_(s.trial_expires_at.is_(None), s.trial_expires_at > now),
+        ),
+        and_(
+            s.visit_mode == "both",
+            s.trial_appointments_completed < sub_service.ARTISAN_TRIAL_APPOINTMENTS_LIMIT,
+            s.trial_started_at.is_not(None),
+            or_(s.trial_expires_at.is_(None), s.trial_expires_at > now),
+        ),
+    )
+
+
+def _eligible_artisan_query():
+    return ARTISAN.outerjoin(
+        ArtisanListingSettings, ArtisanListingSettings.listing_id == MVPListing.id
+    ).where(_eligible_artisan_clause())
+
+
 def _public(db, listing_id):
     verification.require_schema(db)
-    listing = db.scalar(ARTISAN.where(MVPListing.id == listing_id))
+    listing = db.scalar(_eligible_artisan_query().where(MVPListing.id == listing_id))
     if listing is None:
         raise HTTPException(404, "Published artisan business not found")
     return listing
@@ -99,6 +138,19 @@ def _business(db, request, listing, *, data=None):
         )
         for index, item in enumerate(gallery)
     ]
+    visit_settings = db.get(ArtisanListingSettings, listing.id)
+    review_row = db.execute(
+        select(
+            func.count(MVPListingReview.id),
+            func.avg(MVPListingReview.rating * 1.0),
+        ).where(
+            MVPListingReview.listing_id == listing.id,
+            MVPListingReview.status == "published",
+        )
+    ).first()
+    total_reviews = int(review_row[0] or 0) if review_row else 0
+    avg_rating = round(float(review_row[1]), 2) if (review_row and review_row[1] is not None and total_reviews > 0) else None
+
     return ArtisanDetails(
         **settings.model_dump(), id=listing.id, provider_profile_id=listing.provider_id,
         title=listing.title, description=listing.description, district=listing.district,
@@ -109,7 +161,15 @@ def _business(db, request, listing, *, data=None):
         whatsapp_link=(f"https://wa.me/{settings.whatsapp_number[1:]}"
                        if settings.whatsapp_number else None),
         is_active=listing.is_active, is_verified=listing.approval_status == "approved",
-        approval_status=listing.approval_status, images=images, business_images=images,
+        approval_status=listing.approval_status,
+        average_rating=avg_rating,
+        total_reviews=total_reviews,
+        visit_mode=visit_settings.visit_mode if visit_settings else "walk_in",
+        opening_days=sub_service.parse_opening_days(visit_settings.opening_days) if visit_settings else None,
+        opening_time=visit_settings.opening_time if visit_settings else None,
+        closing_time=visit_settings.closing_time if visit_settings else None,
+        visitor_instructions=visit_settings.visitor_instructions if visit_settings else None,
+        images=images, business_images=images,
         created_at=listing.created_at, updated_at=listing.updated_at,
     )
 
@@ -127,7 +187,7 @@ def discover(
     is_featured: bool | None = None,
 ):
     verification.require_schema(db)
-    query = ARTISAN.outerjoin(MVPListingVerification)
+    query = _eligible_artisan_query().outerjoin(MVPListingVerification)
     if search and (term := search.strip().lower()):
         query = query.where(or_(*(func.lower(field).contains(term, autoescape=True)
                                  for field in (MVPListing.title, MVPListing.description,
@@ -164,7 +224,7 @@ def discover(
 def categories(db: DB):
     verification.require_schema(db)
     craft = _craft(db)
-    query = ARTISAN.outerjoin(MVPListingVerification).with_only_columns(craft)
+    query = _eligible_artisan_query().outerjoin(MVPListingVerification).with_only_columns(craft)
     return sorted(db.scalars(query.where(craft.is_not(None)).distinct()))
 
 
@@ -172,7 +232,7 @@ def categories(db: DB):
 def districts(db: DB):
     verification.require_schema(db)
     district = MVPListing.district
-    return list(db.scalars(ARTISAN.with_only_columns(district).distinct().order_by(district)))
+    return list(db.scalars(_eligible_artisan_query().with_only_columns(district).distinct().order_by(district)))
 
 
 @router.get("/artisan-listings/{listing_id}", response_model=ArtisanDetails)
@@ -480,3 +540,286 @@ def remove_product_photo(listing_id: int, product_id: int, photo_id: int, db: DB
     unit.room_metadata = json.dumps(data)
     verification.commit(db)
     return Response(status_code=204)
+
+
+# ============================================================================
+# Artisan Visit Modes, Appointment Slots, Appointments & Paid Listing Subscription
+# ============================================================================
+
+def _slot_response(db: Session, slot: MVPAvailabilitySlot) -> ArtisanSlotResponse:
+    booked = int(
+        db.scalar(
+            select(func.coalesce(func.sum(MVPBookingAllocation.quantity), 0)).where(
+                MVPBookingAllocation.slot_id == slot.id,
+                MVPBookingAllocation.released_at.is_(None),
+            )
+        )
+        or 0
+    )
+    has_any_bookings = bool(
+        db.scalar(
+            select(MVPBookingAllocation.booking_id).where(
+                MVPBookingAllocation.slot_id == slot.id
+            ).limit(1)
+        )
+    )
+    sl_start = sub_service.utc_naive_to_sl_naive(slot.starts_at)
+    sl_end = sub_service.utc_naive_to_sl_naive(slot.ends_at)
+    remaining = max(0, slot.capacity - booked) if slot.is_open else 0
+    return ArtisanSlotResponse(
+        id=slot.id,
+        listing_id=slot.listing_id,
+        slot_date=sl_start.date(),
+        start_time=sl_start.strftime("%H:%M"),
+        end_time=sl_end.strftime("%H:%M"),
+        starts_at=slot.starts_at.replace(tzinfo=timezone.utc),
+        ends_at=slot.ends_at.replace(tzinfo=timezone.utc),
+        max_visitors=slot.capacity,
+        booked_visitors=booked,
+        remaining_visitors=remaining,
+        is_open=bool(slot.is_open),
+        has_bookings=has_any_bookings,
+    )
+
+
+@router.get("/artisan-listings/{listing_id}/slots", response_model=list[ArtisanSlotResponse])
+def public_artisan_slots(
+    listing_id: int,
+    db: DB,
+    slot_date: date | None = Query(None, alias="date"),
+):
+    listing = _public(db, listing_id)
+    settings = sub_service.ensure_artisan_settings(db, listing)
+    if settings.visit_mode not in ("appointment", "both"):
+        return []
+    now_utc = sub_service.utc_now_naive()
+    query = select(MVPAvailabilitySlot).where(
+        MVPAvailabilitySlot.listing_id == listing.id,
+        MVPAvailabilitySlot.is_open == true(),
+        MVPAvailabilitySlot.starts_at > now_utc,
+    ).order_by(MVPAvailabilitySlot.starts_at.asc())
+    slots = db.scalars(query).all()
+    results: list[ArtisanSlotResponse] = []
+    for slot in slots:
+        resp = _slot_response(db, slot)
+        if slot_date is not None and resp.slot_date != slot_date:
+            continue
+        if resp.remaining_visitors > 0:
+            results.append(resp)
+    return results
+
+
+@router.post("/artisan-listings/{listing_id}/appointments", response_model=BookingResponse, status_code=201)
+def create_artisan_appointment(
+    listing_id: int,
+    payload: ArtisanAppointmentCreate,
+    db: DB,
+    traveler: Traveler,
+):
+    verification.require_schema(db)
+    slot = db.scalar(
+        select(MVPAvailabilitySlot).where(
+            MVPAvailabilitySlot.id == payload.slot_id,
+            MVPAvailabilitySlot.listing_id == listing_id,
+        )
+    )
+    if slot is None:
+        raise HTTPException(404, "Appointment slot not found")
+    req = BookingCreateRequest(
+        listing_id=listing_id,
+        slot_id=slot.id,
+        starts_at=slot.starts_at.replace(tzinfo=timezone.utc),
+        ends_at=slot.ends_at.replace(tzinfo=timezone.utc),
+        quantity=payload.visitor_count,
+        expected_total=None,
+        request_key=str(payload.request_key or uuid4()),
+    )
+    return MVPBookingService.create_booking(db, traveler, req)
+
+
+@router.get("/provider/listings/{listing_id}/visit-settings", response_model=ArtisanVisitSettingsResponse)
+def get_provider_visit_settings(listing_id: int, db: DB, provider: Provider):
+    listing = _owned(db, provider, listing_id, lock=False)
+    settings = sub_service.ensure_artisan_settings(db, listing)
+    db.commit()
+    return ArtisanVisitSettingsResponse(
+        listing_id=listing.id,
+        visit_mode=settings.visit_mode,
+        opening_days=sub_service.parse_opening_days(settings.opening_days),
+        opening_time=settings.opening_time,
+        closing_time=settings.closing_time,
+        visitor_instructions=settings.visitor_instructions,
+        updated_at=settings.updated_at.replace(tzinfo=timezone.utc),
+    )
+
+
+@router.put("/provider/listings/{listing_id}/visit-settings", response_model=ArtisanVisitSettingsResponse)
+def update_provider_visit_settings(
+    listing_id: int,
+    payload: ArtisanVisitSettingsInput,
+    db: DB,
+    provider: Provider,
+):
+    listing = _owned(db, provider, listing_id, lock=False)
+    settings = sub_service.ensure_artisan_settings(db, listing)
+    # Never reset trial_started_at, trial_expires_at, or trial_appointments_completed on mode switch!
+    settings.visit_mode = payload.visit_mode
+    settings.opening_days = sub_service.serialize_opening_days(payload.opening_days)
+    settings.opening_time = payload.opening_time
+    settings.closing_time = payload.closing_time
+    settings.visitor_instructions = payload.visitor_instructions
+    settings.updated_at = sub_service.utc_now_naive()
+    db.commit()
+    db.refresh(settings)
+    return ArtisanVisitSettingsResponse(
+        listing_id=listing.id,
+        visit_mode=settings.visit_mode,
+        opening_days=sub_service.parse_opening_days(settings.opening_days),
+        opening_time=settings.opening_time,
+        closing_time=settings.closing_time,
+        visitor_instructions=settings.visitor_instructions,
+        updated_at=settings.updated_at.replace(tzinfo=timezone.utc),
+    )
+
+
+@router.get("/provider/listings/{listing_id}/slots", response_model=list[ArtisanSlotResponse])
+def list_provider_artisan_slots(listing_id: int, db: DB, provider: Provider):
+    listing = _owned(db, provider, listing_id, lock=False)
+    slots = db.scalars(
+        select(MVPAvailabilitySlot)
+        .where(MVPAvailabilitySlot.listing_id == listing.id)
+        .order_by(MVPAvailabilitySlot.starts_at.asc())
+    ).all()
+    return [_slot_response(db, slot) for slot in slots]
+
+
+@router.post("/provider/listings/{listing_id}/slots", response_model=ArtisanSlotResponse, status_code=201)
+def create_provider_artisan_slot(
+    listing_id: int,
+    payload: ArtisanSlotInput,
+    db: DB,
+    provider: Provider,
+):
+    listing = _owned(db, provider, listing_id, lock=False)
+    starts_utc = sub_service.sl_local_to_utc_naive(datetime.combine(payload.slot_date, payload.start_time))
+    ends_utc = sub_service.sl_local_to_utc_naive(datetime.combine(payload.slot_date, payload.end_time))
+    req = AvailabilitySlotCreate(
+        unit_id=None,
+        starts_at=starts_utc.replace(tzinfo=timezone.utc),
+        ends_at=ends_utc.replace(tzinfo=timezone.utc),
+        capacity=payload.max_visitors,
+        is_open=payload.is_open,
+    )
+    slot = MVPListingService.add_availability_slot(db, listing.id, req, actor=provider)
+    return _slot_response(db, slot)
+
+
+@router.patch("/provider/listings/{listing_id}/slots/{slot_id}", response_model=ArtisanSlotResponse)
+def update_provider_artisan_slot(
+    listing_id: int,
+    slot_id: int,
+    payload: ArtisanSlotUpdate,
+    db: DB,
+    provider: Provider,
+):
+    listing = _owned(db, provider, listing_id, lock=False)
+    slot = db.scalar(
+        select(MVPAvailabilitySlot).where(
+            MVPAvailabilitySlot.id == slot_id,
+            MVPAvailabilitySlot.listing_id == listing.id,
+        )
+    )
+    if slot is None:
+        raise HTTPException(404, "Appointment slot not found")
+    booked = int(
+        db.scalar(
+            select(func.coalesce(func.sum(MVPBookingAllocation.quantity), 0)).where(
+                MVPBookingAllocation.slot_id == slot.id,
+                MVPBookingAllocation.released_at.is_(None),
+            )
+        )
+        or 0
+    )
+    if payload.max_visitors is not None:
+        if payload.max_visitors < booked:
+            raise HTTPException(409, f"Cannot reduce max visitors below already booked count ({booked})")
+        slot.capacity = payload.max_visitors
+    if payload.is_open is not None:
+        slot.is_open = payload.is_open
+    db.commit()
+    db.refresh(slot)
+    return _slot_response(db, slot)
+
+
+@router.delete("/provider/listings/{listing_id}/slots/{slot_id}", status_code=204)
+def delete_provider_artisan_slot(
+    listing_id: int,
+    slot_id: int,
+    db: DB,
+    provider: Provider,
+):
+    listing = _owned(db, provider, listing_id, lock=False)
+    slot = db.scalar(
+        select(MVPAvailabilitySlot).where(
+            MVPAvailabilitySlot.id == slot_id,
+            MVPAvailabilitySlot.listing_id == listing.id,
+        )
+    )
+    if slot is None:
+        raise HTTPException(404, "Appointment slot not found")
+    has_bookings = db.scalar(
+        select(MVPBookingAllocation.booking_id).where(
+            MVPBookingAllocation.slot_id == slot.id
+        ).limit(1)
+    )
+    if has_bookings is not None:
+        raise HTTPException(409, "Cannot delete slot with existing appointments; disable it instead")
+    db.delete(slot)
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.get("/provider/listings/{listing_id}/subscription", response_model=ArtisanSubscriptionStatus)
+def get_provider_artisan_subscription(listing_id: int, db: DB, provider: Provider):
+    listing = _owned(db, provider, listing_id, lock=False)
+    settings = sub_service.ensure_artisan_settings(db, listing)
+    wallet = mvp_wallet.initialize(db, listing.provider_id)
+    db.commit()
+    fields = sub_service.compute_subscription_fields(listing, settings)
+    sub_service.notify_detected_expiry(listing, settings, fields)
+    return ArtisanSubscriptionStatus(**fields, wallet_balance=Decimal(wallet.balance))
+
+
+@router.post("/provider/listings/{listing_id}/subscription/pay", response_model=ArtisanSubscriptionStatus)
+def pay_provider_artisan_subscription(
+    listing_id: int,
+    payload: ArtisanSubscriptionPayRequest,
+    db: DB,
+    provider: Provider,
+):
+    listing = _owned(db, provider, listing_id)
+    previous_settings = db.get(ArtisanListingSettings, listing_id)
+    previous_expiry = previous_settings.subscription_expires_at if previous_settings else None
+    settings, wallet, payment = sub_service.pay_artisan_subscription(
+        db,
+        provider_id=listing.provider_id,
+        listing=listing,
+        request_key=payload.request_key,
+        confirm_payment=payload.confirm_payment,
+    )
+    db.commit()
+    db.refresh(settings)
+    db.refresh(wallet)
+    if previous_expiry is not None and previous_expiry <= sub_service.utc_now_naive():
+        mvp_booking_email.artisan_expiry_detected(listing, "subscription", previous_expiry)
+    if payment is not None:
+        expiry = mvp_booking_email.local_time(settings.subscription_expires_at)
+        mvp_booking_email.artisan_listing_notice(
+            listing, "Listing subscription payment successful",
+            "Your CeylonGo provider wallet paid for the listing subscription.",
+            [("Payment reference", f"Wallet transaction #{payment.id}"),
+             ("Amount", f"LKR {payment.amount:,.2f}"),
+             ("Active until", expiry.strftime("%d %b %Y, %H:%M %Z"))],
+        )
+    fields = sub_service.compute_subscription_fields(listing, settings)
+    return ArtisanSubscriptionStatus(**fields, wallet_balance=Decimal(wallet.balance))

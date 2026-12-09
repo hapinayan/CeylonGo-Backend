@@ -10,12 +10,13 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.mvp_security import require_mvp_role
 from app.database.mvp_session import get_mvp_db
 from app.models.mvp import (
-    MVPAdminAuditLog, MVPBooking, MVPBookingPayment, MVPListing, MVPListingVerification,
+    ArtisanListingSettings, MVPAdminAuditLog, MVPBooking, MVPBookingPayment, MVPListing, MVPListingVerification,
     MVPProviderProfile, MVPUser,
 )
+from app.models.mvp_wallet import WalletTransaction
 from app.routers.mvp.activities import published_listings
 from app.schemas.admin_travelers import TravelerStatusUpdate
-from app.services import mvp_listing_verification as verification
+from app.services import mvp_artisan_subscription, mvp_listing_verification as verification
 from app.services.mvp_account import lock_user
 from app.services.mvp_wallet import totals
 
@@ -167,12 +168,62 @@ def listings(db: DB, admin: Admin, category: str, page: Page = 1, page_size: Siz
     if search.strip():
         term = f"%{search.strip()}%"
         base = base.where(or_(MVPListing.title.ilike(term), MVPListing.locality.ilike(term)))
-    result = _page(db, base.order_by(MVPListing.id.desc()), page, page_size, lambda row: {
-        **verification.review(db, row).model_dump(mode="json"),
-        "provider": {"id": row.provider_id, "business_name": row.provider.business_name,
-                     "email": row.provider.user.email, "phone": row.provider.phone,
-                     "verification_status": row.provider.verification_status},
-    })
+    def _serialize_directory_row(row):
+        data = {
+            **verification.review(db, row).model_dump(mode="json"),
+            "provider": {"id": row.provider_id, "business_name": row.provider.business_name,
+                         "email": row.provider.user.email, "phone": row.provider.phone,
+                         "verification_status": row.provider.verification_status},
+        }
+        if row.category == "artisan":
+            settings = db.get(ArtisanListingSettings, row.id)
+            if settings is not None:
+                sub = mvp_artisan_subscription.compute_subscription_fields(row, settings)
+            else:
+                sub = {
+                    "visit_mode": "walk_in",
+                    "trial_status": "not_started",
+                    "trial_appointments_completed": 0,
+                    "trial_expires_at": None,
+                    "subscription_status": "none",
+                    "subscription_expires_at": None,
+                    "is_publicly_eligible": bool(row.approval_status == "approved" and row.is_active),
+                    "payment_required": False,
+                }
+            appt_count = int(
+                db.scalar(select(func.count(MVPBooking.id)).where(MVPBooking.listing_id == row.id)) or 0
+            )
+            fee_txs = db.scalars(
+                select(WalletTransaction)
+                .where(
+                    WalletTransaction.listing_id == row.id,
+                    WalletTransaction.transaction_type == "artisan_listing_fee",
+                )
+                .order_by(WalletTransaction.created_at.desc())
+            ).all()
+            data["artisan_subscription"] = {
+                "visit_mode": sub["visit_mode"],
+                "appointment_count": appt_count,
+                "free_trial_status": sub["trial_status"],
+                "trial_appointments_completed": sub["trial_appointments_completed"],
+                "trial_expires_at": sub["trial_expires_at"].isoformat() if sub["trial_expires_at"] else None,
+                "subscription_status": sub["subscription_status"],
+                "subscription_expires_at": sub["subscription_expires_at"].isoformat() if sub["subscription_expires_at"] else None,
+                "is_publicly_eligible": sub["is_publicly_eligible"],
+                "payment_required": sub["payment_required"],
+                "listing_fee_transactions": [
+                    {
+                        "id": tx.id,
+                        "amount": float(tx.amount),
+                        "description": tx.description,
+                        "created_at": tx.created_at.isoformat() if tx.created_at else None,
+                    }
+                    for tx in fee_txs
+                ],
+            }
+        return data
+
+    result = _page(db, base.order_by(MVPListing.id.desc()), page, page_size, _serialize_directory_row)
     result["counts"] = counts
     if compliance_counts is not None:
         result["compliance_counts"] = compliance_counts

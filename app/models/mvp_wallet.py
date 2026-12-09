@@ -63,14 +63,20 @@ class WalletTransaction(MVPBase):
             name="ck_wallet_transaction_amounts",
         ),
         CheckConstraint(
-            """(transaction_type = 'top_up' AND booking_id IS NULL
+            """(transaction_type = 'top_up' AND booking_id IS NULL AND listing_id IS NULL
                 AND request_key IS NOT NULL
                 AND amount > 0 AND booking_amount IS NULL AND commission_rate IS NULL
                 AND deduction_id IS NULL AND simulate_outcome IS NOT NULL
                 AND ((simulate_outcome = 'success'
                       AND ROUND(balance_after - balance_before, 2) = amount)
                   OR (simulate_outcome = 'failure' AND balance_after = balance_before)))
-            OR (booking_id IS NOT NULL AND request_key IS NULL
+            OR (transaction_type = 'artisan_listing_fee' AND booking_id IS NULL
+                AND listing_id IS NOT NULL AND request_key IS NOT NULL
+                AND amount = 500.00
+                AND ROUND(balance_before - balance_after, 2) = 500.00
+                AND booking_amount IS NULL AND commission_rate IS NULL
+                AND deduction_id IS NULL AND simulate_outcome IS NULL)
+            OR (booking_id IS NOT NULL AND listing_id IS NULL AND request_key IS NULL
                 AND booking_amount IS NOT NULL
                 AND booking_amount >= 0 AND commission_rate IS NOT NULL
                 AND simulate_outcome IS NULL AND (
@@ -119,6 +125,9 @@ class WalletTransaction(MVPBase):
     )
     booking_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("bookings.id")
+    )
+    listing_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("listings.id"), nullable=True
     )
     deduction_id: Mapped[int | None] = mapped_column(
         BigInteger,

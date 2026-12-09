@@ -21,7 +21,7 @@ def get_smtp_port() -> int:
 
 def get_smtp_timeout() -> int:
     try:
-        return int(os.getenv("SMTP_TIMEOUT_SECONDS", "10"))
+        return min(60, max(1, int(os.getenv("SMTP_TIMEOUT_SECONDS", "10"))))
     except ValueError:
         return 10
 
@@ -278,7 +278,7 @@ def send_provider_otp_email(
     Never exposes credentials or raw OTPs in production logs.
     """
     msg = build_provider_otp_email_message(to_email, otp, purpose, user_name)
-    return _send_verification_email(msg)
+    return send_smtp_message(msg)
 
 
 def send_traveler_otp_email(to_email: str, otp: str) -> bool:
@@ -291,13 +291,14 @@ def send_traveler_otp_email(to_email: str, otp: str) -> bool:
         "Enter this code only in the registration session you started. "
         "If you did not request it, ignore this email."
     )
-    return _send_verification_email(msg)
+    return send_smtp_message(msg)
 
 
-def _send_verification_email(msg: EmailMessage) -> bool:
+def send_smtp_message(msg: EmailMessage) -> bool:
+    """Send an assembled message without logging recipient or message content."""
     smtp_host = get_smtp_host()
     if not smtp_host:
-        logger.warning("SMTP is not configured. Verification email delivery skipped.")
+        logger.warning("SMTP is not configured. Email delivery skipped.")
         return False
 
     smtp_port = get_smtp_port()
@@ -317,12 +318,13 @@ def _send_verification_email(msg: EmailMessage) -> bool:
                 server.login(username, password)
 
             if server.send_message(msg):
+                logger.warning("SMTP refused email delivery")
                 return False
-            logger.info("Verification email accepted by SMTP server")
+            logger.info("Email accepted by SMTP server")
             return True
     except (smtplib.SMTPException, OSError, TimeoutError) as exc:
         logger.error(
-            "Failed to send verification email: %s",
+            "SMTP delivery failed (%s)",
             exc.__class__.__name__,
         )
         return False
@@ -902,4 +904,4 @@ def send_admin_invitation_email(to_email: str, activation_url: str) -> bool:
 </body>
 </html>"""
     msg.add_alternative(html_content, subtype="html")
-    return _send_verification_email(msg)
+    return send_smtp_message(msg)

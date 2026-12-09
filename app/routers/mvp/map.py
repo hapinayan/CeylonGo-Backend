@@ -11,10 +11,10 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database.mvp_session import get_mvp_db
-from app.models.mvp import MVPInventoryUnit, MVPListing, MVPListingVerification
+from app.models.mvp import ArtisanListingSettings, MVPInventoryUnit, MVPListing, MVPListingVerification
 from app.routers.mvp.activities import published_listings
 from app.schemas.mvp import ServiceCategory
-from app.services import mvp_homestay, mvp_listing_verification as verification
+from app.services import mvp_artisan_subscription, mvp_homestay, mvp_listing_verification as verification
 
 router = APIRouter(prefix="/map", tags=["MVP Interactive Map"])
 DETAIL_PATH = {
@@ -167,9 +167,24 @@ def markers(
             )
         )
     }
+    artisan_ids = [listing.id for listing in listings if listing.category == "artisan"]
+    artisan_settings = (
+        {
+            row.listing_id: row
+            for row in db.scalars(
+                select(ArtisanListingSettings).where(ArtisanListingSettings.listing_id.in_(artisan_ids))
+            )
+        }
+        if artisan_ids
+        else {}
+    )
     media_base = os.getenv("MVP_LISTING_MEDIA_BASE_URL", "").rstrip("/")
     result = []
     for listing in listings:
+        if listing.category == "artisan" and not mvp_artisan_subscription.is_artisan_publicly_eligible(
+            listing, artisan_settings.get(listing.id)
+        ):
+            continue
         review = reviews.get(listing.id)
         cover_id = verification.parse_details(review).get("cover_photo_id")
         if listing.category == "homestay":

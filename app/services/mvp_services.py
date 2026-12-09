@@ -62,7 +62,8 @@ from app.schemas.mvp import (
 from app.schemas.provider_auth import validate_provider_password_strength
 from app.services.mvp_provider_otp import PASSWORD_UNSET
 from app.services.tour_guide_sync import acquire_guide_booking_lock
-from app.services import mvp_activity, mvp_guide, mvp_homestay, mvp_rental
+from app.services import mvp_activity, mvp_artisan_subscription, mvp_guide, mvp_homestay, mvp_rental
+from app.services import mvp_booking_email
 from app.services import mvp_listing_verification as verification
 from app.services import mvp_account as account
 from app.services import mvp_wallet as wallet_service
@@ -467,12 +468,38 @@ class MVPListingService:
         listing = verification.owned(db, actor, listing_id, lock=True)
         verification.require_editable(listing)
         if listing.category == "artisan":
-            raise HTTPException(422, "Artisan showcase listings do not accept bookings")
-        unit = db.query(MVPInventoryUnit).filter(MVPInventoryUnit.id == req.unit_id, MVPInventoryUnit.listing_id == listing_id).first()
-        if not unit:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inventory unit not found for this listing.")
-
-        starts_at, ends_at = req.starts_at, req.ends_at
+            settings = mvp_artisan_subscription.ensure_artisan_settings(db, listing)
+            if settings.visit_mode == "walk_in":
+                raise HTTPException(422, "Walk-in only artisan businesses do not use appointment slots")
+            unit = None
+            if req.unit_id:
+                unit = db.query(MVPInventoryUnit).filter(
+                    MVPInventoryUnit.id == req.unit_id,
+                    MVPInventoryUnit.listing_id == listing_id,
+                ).first()
+            if unit is None:
+                unit = db.query(MVPInventoryUnit).filter(
+                    MVPInventoryUnit.listing_id == listing_id,
+                    MVPInventoryUnit.label == "Appointment Capacity",
+                ).first()
+            if unit is None:
+                unit = MVPInventoryUnit(
+                    listing_id=listing_id,
+                    provider_id=listing.provider_id,
+                    label="Appointment Capacity",
+                    capacity=req.capacity,
+                    is_active=True,
+                )
+                db.add(unit)
+                db.flush()
+            starts_at, ends_at = map(mvp_activity.slot_time, (req.starts_at, req.ends_at))
+            if starts_at <= mvp_artisan_subscription.utc_now_naive():
+                raise HTTPException(422, "Appointment slot cannot be in the past")
+        else:
+            unit = db.query(MVPInventoryUnit).filter(MVPInventoryUnit.id == req.unit_id, MVPInventoryUnit.listing_id == listing_id).first()
+            if not unit:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inventory unit not found for this listing.")
+            starts_at, ends_at = req.starts_at, req.ends_at
         if listing.category == "adventure":
             starts_at, ends_at = map(mvp_activity.slot_time, (starts_at, ends_at))
             mvp_activity.validate_calendar(db, listing, unit, req, starts_at, ends_at)
@@ -556,8 +583,6 @@ class MVPBookingService:
             if provider_id is not None:
                 acquire_guide_booking_lock(db, f"mvp_tour_guide_provider_{provider_id}")
         listing = verification.locked_listing(db, req.listing_id)
-        if listing.category == "artisan":
-            raise HTTPException(422, "Artisan showcase listings do not accept bookings")
         if listing.category == "homestay":
             return mvp_homestay.book(
                 db, traveler, listing.id, req.starts_at, req.ends_at, req.quantity, req.request_key,
@@ -566,7 +591,8 @@ class MVPBookingService:
         adventure = listing.category == "adventure"
         guide = listing.category == "guide"
         rental = listing.category in mvp_rental.RENTAL_CATEGORIES
-        scheduled = adventure or guide or rental
+        artisan = listing.category == "artisan"
+        scheduled = adventure or guide or rental or artisan
         if rental and req.slot_id is not None:
             raise HTTPException(422, "Rental inventory is selected by the server")
         if scheduled:
@@ -576,13 +602,21 @@ class MVPBookingService:
             if previous:
                 if (previous.listing_id == listing.id and previous.quantity == req.quantity
                         and previous.slot_id == req.slot_id
-                        and previous.total_amount == req.expected_total
+                        and previous.total_amount == (Decimal("0.00") if artisan else req.expected_total)
                         and previous.starts_at == mvp_activity.slot_time(req.starts_at)
                         and previous.ends_at == mvp_activity.slot_time(req.ends_at)):
                     return previous
                 raise HTTPException(409, "Request key was used for a different booking")
         if not listing.is_active or listing.approval_status != "approved" or not verification.provider_eligible(listing):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Listing is not available for booking.")
+
+        artisan_settings = None
+        if artisan:
+            artisan_settings = mvp_artisan_subscription.ensure_artisan_settings(db, listing)
+            if artisan_settings.visit_mode not in ("appointment", "both"):
+                raise HTTPException(422, "This artisan business accepts walk-in visits only")
+            if not mvp_artisan_subscription.is_artisan_publicly_eligible(listing, artisan_settings):
+                raise HTTPException(422, "This artisan business subscription or trial has expired")
 
         if not scheduled and req.ends_at <= req.starts_at:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Booking ends_at must be later than starts_at.")
@@ -597,6 +631,40 @@ class MVPBookingService:
         elif guide:
             slot, total_amount = mvp_guide.booking_selection(db, listing, req)
             slots = [slot]
+            booking_start, booking_end = slot.starts_at, slot.ends_at
+        elif artisan:
+            if not req.slot_id:
+                raise HTTPException(422, "slot_id is required for artisan appointments")
+            slot = db.query(MVPAvailabilitySlot).filter(
+                MVPAvailabilitySlot.id == req.slot_id,
+                MVPAvailabilitySlot.listing_id == listing.id,
+            ).first()
+            if not slot or not slot.is_open:
+                raise HTTPException(404, "Available appointment slot not found")
+            if slot.starts_at <= mvp_artisan_subscription.utc_now_naive():
+                raise HTTPException(422, "Cannot book an appointment in the past")
+            if db.query(MVPBooking.id).join(MVPBookingAllocation).filter(
+                MVPBooking.traveler_id == traveler.id,
+                MVPBookingAllocation.slot_id == slot.id,
+                MVPBookingAllocation.released_at.is_(None),
+                MVPBooking.status.in_(("pending", "confirmed")),
+            ).first():
+                raise HTTPException(409, "You already have an appointment for this time slot")
+            allocated = (
+                db.query(func.coalesce(func.sum(MVPBookingAllocation.quantity), 0))
+                .filter(
+                    MVPBookingAllocation.slot_id == slot.id,
+                    MVPBookingAllocation.released_at.is_(None),
+                )
+                .scalar()
+            )
+            if (allocated + req.quantity) > slot.capacity:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Requested visitors ({req.quantity}) exceeds remaining slot capacity ({slot.capacity - allocated}).",
+                )
+            slots = [slot]
+            total_amount = Decimal("0.00")
             booking_start, booking_end = slot.starts_at, slot.ends_at
         elif adventure:
             slot = mvp_activity.booking_slot(db, listing, req)
@@ -691,6 +759,7 @@ class MVPBookingService:
         account.booking_event(db, booking)
         db.commit()
         db.refresh(booking)
+        mvp_booking_email.booking_committed(db, booking, status="pending")
         return booking
 
     @staticmethod
@@ -712,7 +781,7 @@ class MVPBookingService:
             and actor.provider_profile.id == booking.listing.provider_id
         )
         rental = booking.listing.category in mvp_rental.RENTAL_CATEGORIES
-        scheduled = rental or booking.listing.category in {"adventure", "guide"}
+        scheduled = rental or booking.listing.category in {"adventure", "guide", "artisan"}
         if scheduled and target in {"confirmed", "rejected", "completed"} and not owns_listing:
             raise HTTPException(403, "Only the owning provider can decide this booking")
         if not (
@@ -743,6 +812,25 @@ class MVPBookingService:
                 wallet_event = wallet_service.refund(db, booking)
 
         now = datetime.now(timezone.utc)
+        trial_ended_at = None
+        if booking.listing.category == "artisan" and target == "completed":
+            if mvp_artisan_subscription.utc_now_naive() < booking.ends_at:
+                raise HTTPException(
+                    422,
+                    "Confirmed appointments can only be marked completed after their scheduled end time",
+                )
+            artisan_settings = mvp_artisan_subscription.ensure_artisan_settings(db, booking.listing)
+            trial_now = mvp_artisan_subscription.utc_now_naive()
+            trial_was_active = mvp_artisan_subscription.is_trial_active(
+                artisan_settings, trial_now,
+            )
+            artisan_settings.trial_appointments_completed += 1
+            artisan_settings.updated_at = trial_now
+            if trial_was_active and not mvp_artisan_subscription.is_trial_active(
+                artisan_settings, trial_now,
+            ):
+                trial_ended_at = trial_now
+
         booking.status = target
         booking.updated_at = now
 
@@ -766,6 +854,11 @@ class MVPBookingService:
         account.booking_event(db, booking, actor)
         db.commit()
         db.refresh(booking)
+        mvp_booking_email.booking_committed(
+            db, booking, status=target, reason=req.reason if owns_listing else None,
+        )
+        if trial_ended_at is not None:
+            mvp_booking_email.artisan_expiry_detected(booking.listing, "trial", trial_ended_at)
         booking.wallet_event = wallet_event
         return booking
 
@@ -839,6 +932,8 @@ def _provider_confirmed_payment(db, booking, req, method, payment_status):
     account.payment_event(db, booking, payment)
     db.commit()
     db.refresh(payment)
+    if payment_status == "demo_succeeded":
+        mvp_booking_email.booking_committed(db, booking, payment=payment)
     return payment
 
 
@@ -886,7 +981,8 @@ class MVPPaymentService:
         db.add(payment)
 
         # On demo_succeeded, transition booking to confirmed if still pending
-        if payment_status == "demo_succeeded" and booking.status == "pending":
+        confirmed = payment_status == "demo_succeeded" and booking.status == "pending"
+        if confirmed:
             booking.status = "confirmed"
             booking.updated_at = now
             hist = MVPBookingStatusHistory(
@@ -902,6 +998,8 @@ class MVPPaymentService:
         account.payment_event(db, booking, payment)
         db.commit()
         db.refresh(payment)
+        if confirmed:
+            mvp_booking_email.booking_committed(db, booking, status="confirmed")
         return payment
 
     @staticmethod
@@ -939,7 +1037,8 @@ class MVPPaymentService:
         )
         db.add(payment)
 
-        if booking.status == "pending":
+        confirmed = booking.status == "pending"
+        if confirmed:
             booking.status = "confirmed"
             booking.updated_at = now
             hist = MVPBookingStatusHistory(
@@ -955,6 +1054,8 @@ class MVPPaymentService:
         account.payment_event(db, booking, payment)
         db.commit()
         db.refresh(payment)
+        if confirmed:
+            mvp_booking_email.booking_committed(db, booking, status="confirmed")
         return payment
 
 

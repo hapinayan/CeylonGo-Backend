@@ -180,7 +180,7 @@ class InventoryUnitResponse(BaseModel):
 
 
 class AvailabilitySlotCreate(BaseModel):
-    unit_id: int
+    unit_id: int | None = None
     starts_at: datetime
     ends_at: datetime
     capacity: int = Field(..., gt=0)

@@ -12,6 +12,7 @@ TransactionType = Literal[
     "free_booking",
     "commission_deduction",
     "commission_refund",
+    "artisan_listing_fee",
 ]
 
 
@@ -49,6 +50,7 @@ class TransactionItem(BaseModel):
 
     id: int
     booking_id: int | None
+    listing_id: int | None = None
     deduction_id: int | None
     transaction_type: TransactionType
     amount: Decimal

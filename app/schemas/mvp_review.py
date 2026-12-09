@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ReviewStatus = Literal["published", "hidden", "withdrawn"]
-ReviewCategory = Literal["homestay", "adventure", "guide", "bike", "bicycle"]
+ReviewCategory = Literal["homestay", "adventure", "guide", "bike", "bicycle", "artisan"]
 
 
 def _clean_comment(value: str | None) -> str | None:

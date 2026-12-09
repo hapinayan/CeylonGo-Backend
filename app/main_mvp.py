@@ -5,16 +5,21 @@ Excludes all legacy vertical silos (artisan, showcase_items, eco_*, homestay_cam
 """
 
 from contextlib import asynccontextmanager
+import logging
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 # Load .env reliably
 _env_path = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=_env_path)
 
+from app.core.email import is_smtp_configured
+from app.database.connection import engine
 from app.routers.mvp.admin_directories import router as admin_directories_router
 from app.routers.admin_auth import mvp_router as admin_auth_router
 from app.routers.admin_management import (
@@ -47,12 +52,43 @@ from app.routers.mvp.recommendations import router as recommendations_router
 from app.routers.weather import router as weather_router
 
 
+def _database_schema_summary() -> str:
+    try:
+        with engine.connect() as connection:
+            version, application_tables = connection.execute(
+                text(
+                    """
+                    SELECT
+                        (SELECT TOP (1) version FROM dbo.mvp_schema_versions
+                         ORDER BY applied_at DESC,
+                                  CAST(PARSENAME(version, 3) AS int) DESC,
+                                  CAST(PARSENAME(version, 2) AS int) DESC,
+                                  CAST(PARSENAME(version, 1) AS int) DESC),
+                        COUNT(*)
+                    FROM sys.tables
+                    WHERE schema_id = SCHEMA_ID('dbo')
+                      AND is_ms_shipped = 0
+                      AND name NOT IN ('mvp_schema_versions', 'schema_migrations')
+                    """
+                )
+            ).one()
+    except SQLAlchemyError:
+        return "unavailable"
+
+    version_label = f"V{version}" if version else "version unavailable"
+    return f"{version_label}, {application_tables} Application Tables + 1 Ledger"
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup validation
     print("=== CeylonGo Academic MVP FastAPI Runtime Starting ===")
-    print("Database Schema: Unified 17 Application Tables + 1 Ledger")
+    print(f"Database Schema: {_database_schema_summary()}")
     print("Legacy Vertical Silos: Excluded")
+    logging.getLogger("uvicorn.error").info(
+        "Academic MVP booking email hooks loaded (SMTP host configured: %s)",
+        is_smtp_configured(),
+    )
     yield
     print("=== CeylonGo Academic MVP FastAPI Runtime Shutting Down ===")
 

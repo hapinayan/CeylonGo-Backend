@@ -39,6 +39,8 @@ def approve(managed, listing, path):
     approved = client.post(f"{API}/admin/listings/{listing}/decision", headers=admin,
                            json={"approval_status": "approved"})
     assert approved.status_code == 200, approved.text
+    published = client.post(path + "/publish", headers=owner)
+    assert published.status_code == 200, published.text
 
 
 def test_artisan_metadata_search_and_seed_compatibility(managed):
@@ -192,7 +194,7 @@ def test_artisan_review_envelope_no_bookings_and_admin_lifecycle(managed):
     assert client.post(f"{API}/bookings", headers=traveler, json={
         "listing_id": listing, "starts_at": "2030-01-01T09:00:00Z",
         "ends_at": "2030-01-01T11:00:00Z", "quantity": 1, "request_key": str(uuid4()),
-    }).status_code == 422
+    }).status_code in (400, 422)
 
     # Admin verification, more_evidence_required, approval, suspension, re-approval
     assert client.post(path + "/submit", headers=owner).status_code == 200
@@ -223,6 +225,7 @@ def test_artisan_review_envelope_no_bookings_and_admin_lifecycle(managed):
     assert client.post(f"{API}/admin/listings/{listing}/decision", headers=admin, json={
         "approval_status": "approved",
     }).status_code == 200
+    assert client.post(path + "/publish", headers=owner).status_code == 200
     assert client.get(f"{API}/artisan-listings/{listing}").status_code == 200
     assert client.get(f"{API}/showcase-items/{product_id}").status_code == 200
 
